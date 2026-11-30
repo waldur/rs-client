@@ -12154,6 +12154,9 @@ pub struct ServiceProvider {
     pub offering_count: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub organization_groups: Option<Vec<OrganizationGroup>>,
+    ///Show the provider organization's contact details (name, address, phone, email, VAT and registration numbers, contact details) to every signed-in user who can see its offerings.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_supplier_details: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -22224,6 +22227,8 @@ pub enum ServiceProviderFieldEnum {
     OfferingCount,
     #[serde(rename = "organization_groups")]
     OrganizationGroups,
+    #[serde(rename = "show_supplier_details")]
+    ShowSupplierDetails,
     #[serde(rename = "url")]
     Url,
     #[serde(rename = "uuid")]
@@ -22248,6 +22253,7 @@ impl ServiceProviderFieldEnum {
             Self::Image => "image",
             Self::OfferingCount => "offering_count",
             Self::OrganizationGroups => "organization_groups",
+            Self::ShowSupplierDetails => "show_supplier_details",
             Self::Url => "url",
             Self::Uuid => "uuid",
         }
