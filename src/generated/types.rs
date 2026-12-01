@@ -16467,6 +16467,39 @@ impl AsRef<str> for ExternalNetworkFieldEnum {
     }
 }
 ///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum FeedbackReportStaffOEnum {
+    #[default]
+    #[serde(rename = "-created")]
+    Created,
+    #[serde(rename = "-state")]
+    State,
+    #[serde(rename = "created")]
+    Created_2,
+    #[serde(rename = "state")]
+    State_2,
+}
+impl FeedbackReportStaffOEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Created => "-created",
+            Self::State => "-state",
+            Self::Created_2 => "created",
+            Self::State_2 => "state",
+        }
+    }
+}
+impl ::std::fmt::Display for FeedbackReportStaffOEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for FeedbackReportStaffOEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct GroupInvitationRequest {
     ///Allow users to provide custom project name and description when accepting the invitation. If disabled, the project name is auto-generated from the template.
@@ -21547,39 +21580,6 @@ pub struct ProjectsHistoryAtRetrieveResponse404 {
 pub type ProjectsSubmitAnswersResponse400 = serde_json::Value;
 ///Object not found
 pub type ProjectsSubmitAnswersResponse404 = serde_json::Value;
-///
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ProposalReviewOEnum {
-    #[default]
-    #[serde(rename = "-created")]
-    Created,
-    #[serde(rename = "-state")]
-    State,
-    #[serde(rename = "created")]
-    Created_2,
-    #[serde(rename = "state")]
-    State_2,
-}
-impl ProposalReviewOEnum {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Created => "-created",
-            Self::State => "-state",
-            Self::Created_2 => "created",
-            Self::State_2 => "state",
-        }
-    }
-}
-impl ::std::fmt::Display for ProposalReviewOEnum {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ProposalReviewOEnum {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum RemoteProjectUpdateRequestStateEnum {
