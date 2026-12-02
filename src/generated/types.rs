@@ -4846,6 +4846,22 @@ pub struct OpenStackTenant {
     pub customer_native_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_uuid: Option<uuid::Uuid>,
+    ///Backend ID of the provider's default external network for the tenant's organization on this cloud: the organization's own default, else the cloud's. A router uplink on this network is used for automatic floating IPs even when it is not shared.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub default_external_network_id: Option<Option<String>>,
+    ///Where default_external_network_id comes from: 'organization' (the organization's own default on this cloud), 'cloud' (the cloud's default) or null when neither is set.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub default_external_network_source: Option<
+        Option<OpenStackTenantDefaultExternalNetworkSource>,
+    >,
     ///Volume type name to use when creating volumes.
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -4987,11 +5003,45 @@ pub struct OpenStackTenantMarketplaceOfferingPluginOptions {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
+///Where default_external_network_id comes from: 'organization' (the organization's own default on this cloud), 'cloud' (the cloud's default) or null when neither is set.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum OpenStackTenantDefaultExternalNetworkSource {
+    DefaultExternalNetworkSourceEnum(DefaultExternalNetworkSourceEnum),
+    NullEnum(NullEnum),
+}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
 pub enum OpenStackTenantAccessUrl {
     StringArray(Vec<String>),
     String(String),
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum DefaultExternalNetworkSourceEnum {
+    #[default]
+    #[serde(rename = "organization")]
+    Organization,
+    #[serde(rename = "cloud")]
+    Cloud,
+}
+impl DefaultExternalNetworkSourceEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Organization => "organization",
+            Self::Cloud => "cloud",
+        }
+    }
+}
+impl ::std::fmt::Display for DefaultExternalNetworkSourceEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for DefaultExternalNetworkSourceEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -20394,6 +20444,10 @@ pub enum OpenStackTenantFieldEnum {
     CustomerNativeName,
     #[serde(rename = "customer_uuid")]
     CustomerUuid,
+    #[serde(rename = "default_external_network_id")]
+    DefaultExternalNetworkId,
+    #[serde(rename = "default_external_network_source")]
+    DefaultExternalNetworkSource,
     #[serde(rename = "default_volume_type_name")]
     DefaultVolumeTypeName,
     #[serde(rename = "description")]
@@ -20484,6 +20538,8 @@ impl OpenStackTenantFieldEnum {
             Self::CustomerName => "customer_name",
             Self::CustomerNativeName => "customer_native_name",
             Self::CustomerUuid => "customer_uuid",
+            Self::DefaultExternalNetworkId => "default_external_network_id",
+            Self::DefaultExternalNetworkSource => "default_external_network_source",
             Self::DefaultVolumeTypeName => "default_volume_type_name",
             Self::Description => "description",
             Self::ErrorMessage => "error_message",
