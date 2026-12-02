@@ -8849,6 +8849,10 @@ pub type OpenStackFixedIpRequestIpAddress = String;
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OpenStackCreateFloatingIPRequest {
+    ///Backend ID of the external network a new floating IP is allocated from. It must be the uplink of a router connected to the subnet. When omitted, the uplink of the router on the subnet's gateway IP is used, falling back to the tenant's external network.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub external_network: Option<String>,
     ///Existing floating IP address in selected OpenStack tenant to be assigned to new virtual machine
     ///Constraint: minLength=1
     #[serde(skip_serializing_if = "Option::is_none")]
