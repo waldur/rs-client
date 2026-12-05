@@ -846,6 +846,9 @@ pub struct UserMe {
     pub last_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub managed_isds: Option<Vec<String>>,
+    ///The operator's values for the settings of each micro-app this user may open, by app; a setting left out takes the app's default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub micro_app_config: Option<UserMeMicroAppConfig>,
     ///Whether each micro-app with an operator setting is offered to this user. An app that is absent has no setting and follows the user.show_micro_apps feature.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub micro_apps: Option<UserMeMicroApps>,
@@ -963,6 +966,24 @@ pub struct UserMeMicroApps {
     /// `additionalProperties` value schema.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, bool>,
+}
+///The operator's values for the settings of each micro-app this user may open, by app; a setting left out takes the app's default.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UserMeMicroAppConfig {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<
+        String,
+        UserMeMicroAppConfigAdditionalProperty,
+    >,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UserMeMicroAppConfigAdditionalProperty {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 ///User's gender (male, female, or unknown)
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -22849,6 +22870,8 @@ pub enum UserMeFieldEnum {
     LastName,
     #[serde(rename = "managed_isds")]
     ManagedIsds,
+    #[serde(rename = "micro_app_config")]
+    MicroAppConfig,
     #[serde(rename = "micro_apps")]
     MicroApps,
     #[serde(rename = "nationalities")]
@@ -22952,6 +22975,7 @@ impl UserMeFieldEnum {
             Self::JobTitle => "job_title",
             Self::LastName => "last_name",
             Self::ManagedIsds => "managed_isds",
+            Self::MicroAppConfig => "micro_app_config",
             Self::MicroApps => "micro_apps",
             Self::Nationalities => "nationalities",
             Self::Nationality => "nationality",
