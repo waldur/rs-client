@@ -849,6 +849,9 @@ pub struct UserMe {
     ///The operator's values for the settings of each micro-app this user may open, by app; a setting left out takes the app's default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub micro_app_config: Option<UserMeMicroAppConfig>,
+    ///The micro-apps this user may open that collect feedback.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub micro_app_feedback: Option<Vec<String>>,
     ///Whether each micro-app with an operator setting is offered to this user. An app that is absent has no setting and follows the user.show_micro_apps feature.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub micro_apps: Option<UserMeMicroApps>,
@@ -22872,6 +22875,8 @@ pub enum UserMeFieldEnum {
     ManagedIsds,
     #[serde(rename = "micro_app_config")]
     MicroAppConfig,
+    #[serde(rename = "micro_app_feedback")]
+    MicroAppFeedback,
     #[serde(rename = "micro_apps")]
     MicroApps,
     #[serde(rename = "nationalities")]
@@ -22976,6 +22981,7 @@ impl UserMeFieldEnum {
             Self::LastName => "last_name",
             Self::ManagedIsds => "managed_isds",
             Self::MicroAppConfig => "micro_app_config",
+            Self::MicroAppFeedback => "micro_app_feedback",
             Self::MicroApps => "micro_apps",
             Self::Nationalities => "nationalities",
             Self::Nationality => "nationality",
