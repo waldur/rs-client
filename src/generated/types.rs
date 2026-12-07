@@ -14410,6 +14410,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_files_count: Option<Option<i64>>,
+    ///Most rows a REPEATING_GROUP answer may have.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub max_items: Option<Option<i64>>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     #[serde(
@@ -14418,6 +14426,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_value: Option<Option<String>>,
+    ///Fewest rows a REPEATING_GROUP answer may have. A required group needs at least one row either way.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub min_items: Option<Option<i64>>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     #[serde(
@@ -14431,6 +14447,13 @@ pub struct Question {
     ///Constraint: minimum=0, maximum=2147483647
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order: Option<i64>,
+    ///Repeating group the question belongs to; its answers are kept per row in the group's answer.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub parent: Option<Option<uuid::Uuid>>,
     pub question_options: Vec<QuestionOptions>,
     ///Type of question and expected answer format
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14461,16 +14484,6 @@ pub struct Question {
 pub enum QuestionRichTextToolbarLevel {
     RichTextToolbarLevelEnum(RichTextToolbarLevelEnum),
     BlankEnum(BlankEnum),
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct QuestionOptions {
-    ///Constraint: maxLength=255
-    pub label: String,
-    ///Constraint: minimum=0, maximum=2147483647
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub order: Option<i64>,
-    pub uuid: uuid::Uuid,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
@@ -14579,6 +14592,8 @@ pub struct QuestionWithAnswer {
     pub allowed_file_types: QuestionWithAnswerAllowedFileTypes,
     ///List of allowed MIME types (e.g., ['application/pdf', 'application/msword']). If empty, MIME type validation is not enforced. When both extensions and MIME types are specified, files must match both criteria for security.
     pub allowed_mime_types: QuestionWithAnswerAllowedMimeTypes,
+    ///The questions of a repeating group, one column each. Empty for any other question.
+    pub children: Vec<RepeatingGroupChild>,
     pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
     pub existing_answer: Option<Answer>,
@@ -14594,9 +14609,13 @@ pub struct QuestionWithAnswer {
     pub max_file_size_mb: Option<i64>,
     ///Maximum number of files allowed for MULTIPLE_FILES type questions. If not set, no count limit is enforced.
     pub max_files_count: Option<i64>,
+    ///Most rows a REPEATING_GROUP answer may have.
+    pub max_items: Option<i64>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub max_value: Option<String>,
+    ///Fewest rows a REPEATING_GROUP answer may have. A required group needs at least one row either way.
+    pub min_items: Option<i64>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub min_value: Option<String>,
@@ -14610,6 +14629,29 @@ pub struct QuestionWithAnswer {
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
     pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
     pub user_guidance: Option<String>,
+    pub uuid: uuid::Uuid,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RepeatingGroupChild {
+    pub description: String,
+    ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
+    ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
+    pub max_value: Option<String>,
+    ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
+    ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
+    pub min_value: Option<String>,
+    pub order: i64,
+    pub question_options: Vec<QuestionOptions>,
+    ///Type of question and expected answer format
+    pub question_type: QuestionTypeEnum,
+    pub required: bool,
+    ///Maximum number of characters allowed in RICH_TEXT type answers. If not set, no limit is enforced.
+    pub rich_text_char_limit: Option<i64>,
+    ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
+    pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
+    ///Additional guidance text visible to users when answering and reviewing
+    pub user_guidance: String,
     pub uuid: uuid::Uuid,
 }
 ///
@@ -14641,6 +14683,16 @@ impl AsRef<str> for RichTextToolbarLevelEnum {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuestionOptions {
+    ///Constraint: maxLength=255
+    pub label: String,
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub order: Option<i64>,
+    pub uuid: uuid::Uuid,
 }
 ///Number of points on the Likert scale (3, 5, or 7). Required for LIKERT type questions.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -14703,6 +14755,8 @@ pub enum QuestionTypeEnum {
     Likert,
     #[serde(rename = "rich_text")]
     RichText,
+    #[serde(rename = "repeating_group")]
+    RepeatingGroup,
 }
 impl QuestionTypeEnum {
     pub fn as_str(&self) -> &'static str {
@@ -14725,6 +14779,7 @@ impl QuestionTypeEnum {
             Self::Datetime => "datetime",
             Self::Likert => "likert",
             Self::RichText => "rich_text",
+            Self::RepeatingGroup => "repeating_group",
         }
     }
 }
