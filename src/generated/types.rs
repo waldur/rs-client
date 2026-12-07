@@ -14540,6 +14540,8 @@ pub enum ChecklistOperators {
     In,
     #[serde(rename = "not_in")]
     NotIn,
+    #[serde(rename = "not_empty")]
+    NotEmpty,
 }
 impl ChecklistOperators {
     pub fn as_str(&self) -> &'static str {
@@ -14549,6 +14551,7 @@ impl ChecklistOperators {
             Self::Contains => "contains",
             Self::In => "in",
             Self::NotIn => "not_in",
+            Self::NotEmpty => "not_empty",
         }
     }
 }
