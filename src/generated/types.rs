@@ -17804,7 +17804,58 @@ impl AsRef<str> for OpenStackFlavorOEnum {
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OpenStackFloatingIPAttachRequest {
+    ///IPv4 address among the port's fixed IPs to map the floating IP to. Required when the port has more than one IPv4 fixed IP; defaults to the port's only IPv4 fixed IP otherwise.
+    ///Constraint: minLength=1
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed_ip_address: Option<String>,
     pub port: String,
+    ///If the target fixed IP already has a floating IP, detach that one first. The detached floating IP stays allocated in the tenant. If the attachment then fails, it is re-attached.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replace_existing: Option<bool>,
+}
+impl OpenStackFloatingIPAttachRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(port: String) -> Self {
+        Self {
+            port,
+            fixed_ip_address: None,
+            replace_existing: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(port: String) -> OpenStackFloatingIPAttachRequestBuilder {
+        OpenStackFloatingIPAttachRequestBuilder::new(port)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct OpenStackFloatingIPAttachRequestBuilder {
+    value: OpenStackFloatingIPAttachRequest,
+}
+impl OpenStackFloatingIPAttachRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(port: String) -> Self {
+        Self {
+            value: OpenStackFloatingIPAttachRequest::new(port),
+        }
+    }
+    #[doc = concat!("Set the optional `", "fixed_ip_address", "` request field.")]
+    #[must_use]
+    pub fn fixed_ip_address(mut self, fixed_ip_address: String) -> Self {
+        self.value.fixed_ip_address = Some(fixed_ip_address);
+        self
+    }
+    #[doc = concat!("Set the optional `", "replace_existing", "` request field.")]
+    #[must_use]
+    pub fn replace_existing(mut self, replace_existing: bool) -> Self {
+        self.value.replace_existing = Some(replace_existing);
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> OpenStackFloatingIPAttachRequest {
+        self.value
+    }
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
