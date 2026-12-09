@@ -46625,7 +46625,7 @@ impl HttpClient {
     }
     /// Resend an invitation
     ///
-    /// Resends an email for a pending, expired, or canceled invitation. If the invitation was expired or canceled, its state is reset to 'pending' and its creation time is updated.
+    /// Resends an email for a pending, expired, or canceled invitation. A pending invitation is emailed again and stays pending. An expired or canceled invitation is revived: its creation time is refreshed, and if the project is still waiting for its start date the invitation is held and no email is sent. An invitation already held for a future project start is sent when the organization allows acceptance before the start date, or once that date has arrived.
     ///
     /// `POST /api/user-invitations/{uuid}/send/`
     pub async fn user_invitations_send(

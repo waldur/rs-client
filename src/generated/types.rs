@@ -3835,6 +3835,9 @@ pub struct PatchedCustomerRequest {
     ///Constraint: maxLength=160
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agreement_number: Option<String>,
+    ///When enabled, project invitations are sent and can be accepted before the project's start date. Turning this on sends invitations that are already waiting. Turning it off does not withdraw invitations already sent. Resource orders still wait for the start date. An invitation sent early stays valid until the invitation lifetime has passed after the start date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_project_invitations_before_start: Option<bool>,
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub apartment_nr: Option<String>,
@@ -12469,6 +12472,9 @@ pub struct CustomerRequest {
     ///Constraint: maxLength=160
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agreement_number: Option<String>,
+    ///When enabled, project invitations are sent and can be accepted before the project's start date. Turning this on sends invitations that are already waiting. Turning it off does not withdraw invitations already sent. Resource orders still wait for the start date. An invitation sent early stays valid until the invitation lifetime has passed after the start date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_project_invitations_before_start: Option<bool>,
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub apartment_nr: Option<String>,
@@ -12643,6 +12649,7 @@ impl CustomerRequest {
             accounting_start_date: None,
             address: None,
             agreement_number: None,
+            allow_project_invitations_before_start: None,
             apartment_nr: None,
             archived: None,
             backend_id: None,
@@ -12737,6 +12744,20 @@ impl CustomerRequestBuilder {
     #[must_use]
     pub fn agreement_number(mut self, agreement_number: String) -> Self {
         self.value.agreement_number = Some(agreement_number);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "allow_project_invitations_before_start",
+        "` request field."
+    )]
+    #[must_use]
+    pub fn allow_project_invitations_before_start(
+        mut self,
+        allow_project_invitations_before_start: bool,
+    ) -> Self {
+        self.value.allow_project_invitations_before_start = Some(
+            allow_project_invitations_before_start,
+        );
         self
     }
     #[doc = concat!("Set the optional `", "apartment_nr", "` request field.")]
@@ -13199,6 +13220,9 @@ pub struct Customer {
     ///Constraint: maxLength=160
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agreement_number: Option<String>,
+    ///When enabled, project invitations are sent and can be accepted before the project's start date. Turning this on sends invitations that are already waiting. Turning it off does not withdraw invitations already sent. Resource orders still wait for the start date. An invitation sent early stays valid until the invitation lifetime has passed after the start date.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allow_project_invitations_before_start: Option<bool>,
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub apartment_nr: Option<String>,
@@ -14803,7 +14827,10 @@ pub struct QuestionDependencyInfo {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QuestionCondition {
     pub operator: String,
+    ///Description of the question this condition depends on, for display.
     pub question_description: String,
+    ///UUID (hex) of the question this condition depends on. Match the parent by it: descriptions need not be unique.
+    pub question_uuid: uuid::Uuid,
     pub required_value: QuestionConditionRequiredValue,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -16186,6 +16213,8 @@ pub enum CustomerFieldEnum {
     Address,
     #[serde(rename = "agreement_number")]
     AgreementNumber,
+    #[serde(rename = "allow_project_invitations_before_start")]
+    AllowProjectInvitationsBeforeStart,
     #[serde(rename = "apartment_nr")]
     ApartmentNr,
     #[serde(rename = "archived")]
@@ -16329,6 +16358,9 @@ impl CustomerFieldEnum {
             Self::AccountingStartDate => "accounting_start_date",
             Self::Address => "address",
             Self::AgreementNumber => "agreement_number",
+            Self::AllowProjectInvitationsBeforeStart => {
+                "allow_project_invitations_before_start"
+            }
             Self::ApartmentNr => "apartment_nr",
             Self::Archived => "archived",
             Self::BackendId => "backend_id",
