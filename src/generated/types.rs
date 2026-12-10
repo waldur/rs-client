@@ -2670,6 +2670,8 @@ pub enum RoleType {
     ResourceProject,
     #[serde(rename = "call")]
     Call,
+    #[serde(rename = "round")]
+    Round,
     #[serde(rename = "proposal")]
     Proposal,
     #[serde(rename = "global")]
@@ -2686,6 +2688,7 @@ impl RoleType {
             Self::Resource => "resource",
             Self::ResourceProject => "resource_project",
             Self::Call => "call",
+            Self::Round => "round",
             Self::Proposal => "proposal",
             Self::Global => "global",
         }
@@ -2727,6 +2730,9 @@ pub struct ReauthenticationChallenge {
     pub detail: String,
     ///The methods this user can obtain a grant with.
     pub methods: Vec<ReauthenticationMethodEnum>,
+    ///How long, in seconds from its first use, a grant for this action keeps working for further requests of the same action. 0 means the grant is used up by its first use. A client may keep a reusable grant for that long and send it again instead of asking the user to confirm once more.
+    ///Constraint: minimum=0
+    pub reuse_seconds: i64,
 }
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -4028,6 +4034,10 @@ pub enum ReauthenticationActionEnum {
     ChangePassword,
     #[serde(rename = "widen_personal_access_token_networks")]
     WidenPersonalAccessTokenNetworks,
+    #[serde(rename = "reveal_api_key")]
+    RevealApiKey,
+    #[serde(rename = "reveal_initial_password")]
+    RevealInitialPassword,
 }
 impl ReauthenticationActionEnum {
     pub fn as_str(&self) -> &'static str {
@@ -4041,6 +4051,8 @@ impl ReauthenticationActionEnum {
             Self::WidenPersonalAccessTokenNetworks => {
                 "widen_personal_access_token_networks"
             }
+            Self::RevealApiKey => "reveal_api_key",
+            Self::RevealInitialPassword => "reveal_initial_password",
         }
     }
 }
@@ -14497,6 +14509,13 @@ pub struct Question {
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rich_text_toolbar_level: Option<QuestionRichTextToolbarLevel>,
+    ///SECTION type question the question is shown under. Hiding the section hides it.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub section: Option<Option<uuid::Uuid>>,
     ///Additional guidance text visible to users when answering and reviewing
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_guidance: Option<String>,
@@ -14652,12 +14671,15 @@ pub struct QuestionWithAnswer {
     pub rich_text_char_limit: Option<i64>,
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
     pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
+    ///SECTION type question the question is shown under.
+    pub section: Option<uuid::Uuid>,
     pub user_guidance: Option<String>,
     pub uuid: uuid::Uuid,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RepeatingGroupChild {
+    pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
@@ -14781,6 +14803,12 @@ pub enum QuestionTypeEnum {
     RichText,
     #[serde(rename = "repeating_group")]
     RepeatingGroup,
+    #[serde(rename = "title")]
+    Title,
+    #[serde(rename = "instructions")]
+    Instructions,
+    #[serde(rename = "section")]
+    Section,
 }
 impl QuestionTypeEnum {
     pub fn as_str(&self) -> &'static str {
@@ -14804,6 +14832,9 @@ impl QuestionTypeEnum {
             Self::Likert => "likert",
             Self::RichText => "rich_text",
             Self::RepeatingGroup => "repeating_group",
+            Self::Title => "title",
+            Self::Instructions => "instructions",
+            Self::Section => "section",
         }
     }
 }
