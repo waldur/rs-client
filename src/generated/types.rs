@@ -3876,6 +3876,7 @@ pub struct PatchedCustomerRequest {
     ///Constraint: maxLength=4096
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Deprecated: use project_billing_visibility. True when some of a project's own users see its costs. Writing false hides them from everyone in the project; writing true shows them to everyone unless they are already shown to managers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_billing_info_in_projects: Option<bool>,
     ///Constraint: maxLength=255
@@ -3953,6 +3954,9 @@ pub struct PatchedCustomerRequest {
     ///Constraint: maxLength=20
     #[serde(skip_serializing_if = "Option::is_none")]
     pub postal: Option<String>,
+    ///Who among a project's own users sees its costs and credit. Organization roles are not affected.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_billing_visibility: Option<ProjectBillingVisibilityEnum>,
     ///Checklist to be used for project metadata validation in this organization
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -10164,6 +10168,7 @@ pub struct Project {
     pub customer: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_abbreviation: Option<String>,
+    ///Deprecated: use customer_project_billing_visibility. True when some of the project's own users see its costs.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_display_billing_info_in_projects: Option<bool>,
     ///Grace period days set at the customer (organization) level. Used as default when project-level is not set.
@@ -10177,6 +10182,9 @@ pub struct Project {
     pub customer_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_native_name: Option<String>,
+    ///Who among a project's own users sees its costs and credit. Organization roles are not affected.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_project_billing_visibility: Option<ProjectBillingVisibilityEnum>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_slug: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -12519,6 +12527,7 @@ pub struct CustomerRequest {
     ///Constraint: maxLength=4096
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Deprecated: use project_billing_visibility. True when some of a project's own users see its costs. Writing false hides them from everyone in the project; writing true shows them to everyone unless they are already shown to managers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_billing_info_in_projects: Option<bool>,
     ///Constraint: maxLength=255
@@ -12595,6 +12604,9 @@ pub struct CustomerRequest {
     ///Constraint: maxLength=20
     #[serde(skip_serializing_if = "Option::is_none")]
     pub postal: Option<String>,
+    ///Who among a project's own users sees its costs and credit. Organization roles are not affected.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_billing_visibility: Option<ProjectBillingVisibilityEnum>,
     ///Checklist to be used for project metadata validation in this organization
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -12691,6 +12703,7 @@ impl CustomerRequest {
             parish: None,
             phone_number: None,
             postal: None,
+            project_billing_visibility: None,
             project_metadata_checklist: None,
             project_slug_template: None,
             registration_code: None,
@@ -13041,6 +13054,17 @@ impl CustomerRequestBuilder {
         self
     }
     #[doc = concat!(
+        "Set the optional `", "project_billing_visibility", "` request field."
+    )]
+    #[must_use]
+    pub fn project_billing_visibility(
+        mut self,
+        project_billing_visibility: ProjectBillingVisibilityEnum,
+    ) -> Self {
+        self.value.project_billing_visibility = Some(project_billing_visibility);
+        self
+    }
+    #[doc = concat!(
         "Set the optional nullable `", "project_metadata_checklist",
         "` request field to a value."
     )]
@@ -13295,6 +13319,7 @@ pub struct Customer {
     ///Constraint: maxLength=4096
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Deprecated: use project_billing_visibility. True when some of a project's own users see its costs. Writing false hides them from everyone in the project; writing true shows them to everyone unless they are already shown to managers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_billing_info_in_projects: Option<bool>,
     ///Display name of the organization (includes native name if available)
@@ -13389,6 +13414,9 @@ pub struct Customer {
     ///Constraint: maxLength=20
     #[serde(skip_serializing_if = "Option::is_none")]
     pub postal: Option<String>,
+    ///Who among a project's own users sees its costs and credit. Organization roles are not affected.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_billing_visibility: Option<ProjectBillingVisibilityEnum>,
     ///Checklist to be used for project metadata validation in this organization
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -13484,6 +13512,36 @@ pub struct Customer {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub vat_rule: Option<Option<String>>,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ProjectBillingVisibilityEnum {
+    #[default]
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "managers")]
+    Managers,
+    #[serde(rename = "all")]
+    All,
+}
+impl ProjectBillingVisibilityEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Managers => "managers",
+            Self::All => "all",
+        }
+    }
+}
+impl ::std::fmt::Display for ProjectBillingVisibilityEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ProjectBillingVisibilityEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -14395,6 +14453,9 @@ pub struct Question {
     ///Show user guidance always, regardless of answer. If False, guidance is conditional on answer matching guidance_answer_value with guidance_operator
     #[serde(skip_serializing_if = "Option::is_none")]
     pub always_show_guidance: Option<bool>,
+    ///Limits on the sum of a number column of a REPEATING_GROUP.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub column_totals: Option<Vec<ColumnTotal>>,
     ///Defines how multiple dependencies are evaluated. AND: All dependencies must be satisfied. OR: At least one dependency must be satisfied.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dependency_logic_operator: Option<DependencyLogicOperatorEnum>,
@@ -14516,6 +14577,9 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub section: Option<Option<uuid::Uuid>>,
+    ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unique_columns: Option<Vec<String>>,
     ///Additional guidance text visible to users when answering and reviewing
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user_guidance: Option<String>,
@@ -14637,6 +14701,8 @@ pub struct QuestionWithAnswer {
     pub allowed_mime_types: QuestionWithAnswerAllowedMimeTypes,
     ///The questions of a repeating group, one column each. Empty for any other question.
     pub children: Vec<RepeatingGroupChild>,
+    ///Limits on the sum of a number column of a REPEATING_GROUP.
+    pub column_totals: Vec<ColumnTotal>,
     pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
     pub existing_answer: Option<Answer>,
@@ -14673,6 +14739,8 @@ pub struct QuestionWithAnswer {
     pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
     ///SECTION type question the question is shown under.
     pub section: Option<uuid::Uuid>,
+    ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
+    pub unique_columns: Vec<String>,
     pub user_guidance: Option<String>,
     pub uuid: uuid::Uuid,
 }
@@ -14872,6 +14940,18 @@ pub struct QuestionConditionRequiredValue {
 }
 ///
 pub type LikertScaleLengthEnum = i64;
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ColumnTotal {
+    ///The rows must add up to max exactly for the group to count as answered; a draft may fall short.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exact: Option<bool>,
+    ///Most the rows may add up to in the column.
+    ///Constraint: minimum=0
+    pub max: f64,
+    ///UUID of a NUMBER question of the repeating group.
+    pub question: String,
+}
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChecklistShort {
@@ -16334,6 +16414,8 @@ pub enum CustomerFieldEnum {
     PhoneNumber,
     #[serde(rename = "postal")]
     Postal,
+    #[serde(rename = "project_billing_visibility")]
+    ProjectBillingVisibility,
     #[serde(rename = "project_metadata_checklist")]
     ProjectMetadataChecklist,
     #[serde(rename = "project_slug_template")]
@@ -16436,6 +16518,7 @@ impl CustomerFieldEnum {
             Self::PaymentProfiles => "payment_profiles",
             Self::PhoneNumber => "phone_number",
             Self::Postal => "postal",
+            Self::ProjectBillingVisibility => "project_billing_visibility",
             Self::ProjectMetadataChecklist => "project_metadata_checklist",
             Self::ProjectSlugTemplate => "project_slug_template",
             Self::ProjectsCount => "projects_count",
@@ -21621,6 +21704,8 @@ pub enum ProjectFieldEnum {
     CustomerName,
     #[serde(rename = "customer_native_name")]
     CustomerNativeName,
+    #[serde(rename = "customer_project_billing_visibility")]
+    CustomerProjectBillingVisibility,
     #[serde(rename = "customer_slug")]
     CustomerSlug,
     #[serde(rename = "customer_uuid")]
@@ -21727,6 +21812,9 @@ impl ProjectFieldEnum {
             Self::CustomerGracePeriodDays => "customer_grace_period_days",
             Self::CustomerName => "customer_name",
             Self::CustomerNativeName => "customer_native_name",
+            Self::CustomerProjectBillingVisibility => {
+                "customer_project_billing_visibility"
+            }
             Self::CustomerSlug => "customer_slug",
             Self::CustomerUuid => "customer_uuid",
             Self::Description => "description",
