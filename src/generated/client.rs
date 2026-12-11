@@ -3461,6 +3461,7 @@ impl HttpClient {
         customer_uuid: impl AsRef<str>,
         page: Option<i64>,
         page_size: Option<i64>,
+        query: Option<impl AsRef<str>>,
     ) -> Result<(), ApiOpError<serde_json::Value>> {
         let request_url = format!(
             "{}{}", self.base_url,
@@ -3475,6 +3476,9 @@ impl HttpClient {
             }
             if let Some(v) = page_size {
                 query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = query {
+                query_params.push(("query".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
@@ -3557,6 +3561,7 @@ impl HttpClient {
         customer_uuid: impl AsRef<str>,
         page: Option<i64>,
         page_size: Option<i64>,
+        query: Option<impl AsRef<str>>,
     ) -> Result<
         CustomersProjectMetadataComplianceDetailsListResponse,
         ApiOpError<serde_json::Value>,
@@ -3574,6 +3579,9 @@ impl HttpClient {
             }
             if let Some(v) = page_size {
                 query_params.push(("page_size".to_string(), v.to_string()));
+            }
+            if let Some(v) = query {
+                query_params.push(("query".to_string(), v.as_ref().to_string()));
             }
             if !query_params.is_empty() {
                 req = req.query(&query_params);
