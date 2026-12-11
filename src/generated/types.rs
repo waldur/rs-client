@@ -14515,6 +14515,22 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_items: Option<Option<i64>>,
+    ///Most pages a PDF uploaded to a FILE or MULTIPLE_FILES question may have. Only for questions that accept PDF files alone.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub max_pdf_pages: Option<Option<i64>>,
+    ///Most options a MULTI_SELECT answer may choose.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub max_selections: Option<Option<i64>>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     #[serde(
@@ -14523,6 +14539,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_value: Option<Option<String>>,
+    ///Fewest files a required MULTIPLE_FILES question needs to count as answered. Fewer may be saved while the form is a draft.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub min_files_count: Option<Option<i64>>,
     ///Fewest rows a REPEATING_GROUP answer may have. A required group needs at least one row either way.
     ///Constraint: minimum=0, maximum=2147483647
     #[serde(
@@ -14531,6 +14555,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub min_items: Option<Option<i64>>,
+    ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub min_selections: Option<Option<i64>>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     #[serde(
@@ -14720,11 +14752,19 @@ pub struct QuestionWithAnswer {
     pub max_files_count: Option<i64>,
     ///Most rows a REPEATING_GROUP answer may have.
     pub max_items: Option<i64>,
+    ///Most pages a PDF uploaded to a FILE or MULTIPLE_FILES question may have. Only for questions that accept PDF files alone.
+    pub max_pdf_pages: Option<i64>,
+    ///Most options a MULTI_SELECT answer may choose.
+    pub max_selections: Option<i64>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub max_value: Option<String>,
+    ///Fewest files a required MULTIPLE_FILES question needs to count as answered. Fewer may be saved while the form is a draft.
+    pub min_files_count: Option<i64>,
     ///Fewest rows a REPEATING_GROUP answer may have. A required group needs at least one row either way.
     pub min_items: Option<i64>,
+    ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
+    pub min_selections: Option<i64>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub min_value: Option<String>,
@@ -14749,9 +14789,13 @@ pub struct QuestionWithAnswer {
 pub struct RepeatingGroupChild {
     pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
+    ///Most options a MULTI_SELECT answer may choose.
+    pub max_selections: Option<i64>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub max_value: Option<String>,
+    ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
+    pub min_selections: Option<i64>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub min_value: Option<String>,
