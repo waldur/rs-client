@@ -751,6 +751,9 @@ pub struct UserMe {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub birth_date: Option<Option<chrono::NaiveDate>>,
+    ///The kinds of expert position the user holds on a call that is not archived: evaluator_role (an evaluator role on a proposal), panel_chair (a call's or round's chair or vice-chair, or a panel's chair), expert_contract (an expert contract, signed or not) and reviewer_pool (an accepted place in a reviewer pool).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_positions: Option<Vec<CallPositionsEnum>>,
     ///Designates whether the user is allowed to create and use personal access tokens while they are not enabled for every user (PAT_ENABLED).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub can_use_personal_access_tokens: Option<bool>,
@@ -1091,6 +1094,39 @@ pub struct MePermission {
     pub scope_type: Option<Option<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scope_uuid: Option<uuid::Uuid>,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum CallPositionsEnum {
+    #[default]
+    #[serde(rename = "evaluator_role")]
+    EvaluatorRole,
+    #[serde(rename = "panel_chair")]
+    PanelChair,
+    #[serde(rename = "expert_contract")]
+    ExpertContract,
+    #[serde(rename = "reviewer_pool")]
+    ReviewerPool,
+}
+impl CallPositionsEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::EvaluatorRole => "evaluator_role",
+            Self::PanelChair => "panel_chair",
+            Self::ExpertContract => "expert_contract",
+            Self::ReviewerPool => "reviewer_pool",
+        }
+    }
+}
+impl ::std::fmt::Display for CallPositionsEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for CallPositionsEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 pub type UserInvitationsListResponse = Vec<Invitation>;
@@ -23113,6 +23149,8 @@ pub enum UserMeFieldEnum {
     AttributeSources,
     #[serde(rename = "birth_date")]
     BirthDate,
+    #[serde(rename = "call_positions")]
+    CallPositions,
     #[serde(rename = "can_use_personal_access_tokens")]
     CanUsePersonalAccessTokens,
     #[serde(rename = "civil_number")]
@@ -23252,6 +23290,7 @@ impl UserMeFieldEnum {
             Self::AgreementDate => "agreement_date",
             Self::AttributeSources => "attribute_sources",
             Self::BirthDate => "birth_date",
+            Self::CallPositions => "call_positions",
             Self::CanUsePersonalAccessTokens => "can_use_personal_access_tokens",
             Self::CivilNumber => "civil_number",
             Self::CountryOfResidence => "country_of_residence",
