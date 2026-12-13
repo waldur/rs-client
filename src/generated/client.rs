@@ -873,7 +873,7 @@ impl HttpClient {
     }
     /// Grant a role to a user
     ///
-    /// Assigns a specific role to a user within the current scope. An optional expiration time for the role can be set.
+    /// Assigns a specific role to a user within the current scope. An optional expiration time for the role can be set, and an optional reason recording why it is granted (e.g. the signed contract it rests on), which is kept on the grant and in the audit event.
     ///
     /// `POST /api/customers/{uuid}/add_user/`
     pub async fn customers_add_user(
@@ -5292,7 +5292,7 @@ impl HttpClient {
     }
     /// Update a user's role expiration
     ///
-    /// Updates the expiration time for a user's existing role in the current scope. This is useful for extending or shortening the duration of a permission. To make a role permanent, set expiration_time to null.
+    /// Updates the expiration time for a user's existing role in the current scope. This is useful for extending or shortening the duration of a permission. To make a role permanent, set expiration_time to null. An optional reason replaces the one stored on the grant (e.g. a renewed contract); without one the grant keeps its reason.
     ///
     /// `POST /api/customers/{uuid}/update_user/`
     pub async fn customers_update_user(
@@ -38501,7 +38501,7 @@ impl HttpClient {
     }
     /// Grant a role to a user
     ///
-    /// Assigns a specific role to a user within the current scope. An optional expiration time for the role can be set.
+    /// Assigns a specific role to a user within the current scope. An optional expiration time for the role can be set, and an optional reason recording why it is granted (e.g. the signed contract it rests on), which is kept on the grant and in the audit event.
     ///
     /// `POST /api/projects/{uuid}/add_user/`
     pub async fn projects_add_user(
@@ -42211,7 +42211,7 @@ impl HttpClient {
     }
     /// Update a user's role expiration
     ///
-    /// Updates the expiration time for a user's existing role in the current scope. This is useful for extending or shortening the duration of a permission. To make a role permanent, set expiration_time to null.
+    /// Updates the expiration time for a user's existing role in the current scope. This is useful for extending or shortening the duration of a permission. To make a role permanent, set expiration_time to null. An optional reason replaces the one stored on the grant (e.g. a renewed contract); without one the grant keeps its reason.
     ///
     /// `POST /api/projects/{uuid}/update_user/`
     pub async fn projects_update_user(
@@ -47981,13 +47981,13 @@ impl HttpClient {
     }
     /// Restore a revoked user role
     ///
-    /// Restores a previously revoked user role grant, reinstating the associated permissions immediately. Restoring a role whose scope (e.g. a project) has been soft-deleted is not allowed.
+    /// Restores a previously revoked user role grant, reinstating the associated permissions immediately. Restoring a role whose scope (e.g. a project) has been soft-deleted is not allowed. reason says why it is restored, for the audit event; grant_reason, when given, replaces the reason stored on the grant, which otherwise keeps the one it was first made for.
     ///
     /// `POST /api/user-permissions/{uuid}/restore/`
     pub async fn user_permissions_restore(
         &self,
         uuid: impl AsRef<str>,
-        request: Option<UserRolePermissionActionRequest>,
+        request: Option<UserRoleRestoreRequest>,
     ) -> Result<(), ApiOpError<serde_json::Value>> {
         let request_url = format!(
             "{}{}", self.base_url, format!("/api/user-permissions/{}/restore/",

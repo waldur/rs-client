@@ -15056,6 +15056,8 @@ pub struct UserRoleDetails {
     )]
     pub expiration_time: Option<Option<chrono::DateTime<chrono::Utc>>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub grant_reason: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub role_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub role_uuid: Option<uuid::Uuid>,
@@ -23377,6 +23379,10 @@ pub struct UserRoleCreateRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub expiration_time: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///Why the role is granted, e.g. 'Contract EHPC-2026-123 signed on 2026-12-01'. Stored on the grant and recorded in the audit event.
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
     ///Constraint: minLength=1
     pub role: String,
     pub user: uuid::Uuid,
@@ -23388,6 +23394,7 @@ impl UserRoleCreateRequest {
             role,
             user,
             expiration_time: None,
+            reason: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -23433,6 +23440,12 @@ impl UserRoleCreateRequestBuilder {
     #[must_use]
     pub fn expiration_time_absent(mut self) -> Self {
         self.value.expiration_time = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "reason", "` request field.")]
+    #[must_use]
+    pub fn reason(mut self, reason: String) -> Self {
+        self.value.reason = Some(reason);
         self
     }
     /// Finish building the request model.
@@ -23524,6 +23537,8 @@ pub enum UserRoleDetailsFieldEnum {
     CreatedByUuid,
     #[serde(rename = "expiration_time")]
     ExpirationTime,
+    #[serde(rename = "grant_reason")]
+    GrantReason,
     #[serde(rename = "role_name")]
     RoleName,
     #[serde(rename = "role_uuid")]
@@ -23552,6 +23567,7 @@ impl UserRoleDetailsFieldEnum {
             Self::CreatedByFullName => "created_by_full_name",
             Self::CreatedByUuid => "created_by_uuid",
             Self::ExpirationTime => "expiration_time",
+            Self::GrantReason => "grant_reason",
             Self::RoleName => "role_name",
             Self::RoleUuid => "role_uuid",
             Self::Source => "source",
@@ -23630,6 +23646,17 @@ pub struct UserRolePermissionActionRequest {
     pub reason: Option<String>,
 }
 ///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct UserRoleRestoreRequest {
+    ///Replaces the reason stored on the grant, e.g. the contract it now rests on. Left out or blank, the grant keeps its reason.
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grant_reason: Option<String>,
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct UserRoleUpdateRequest {
     #[serde(
@@ -23638,6 +23665,10 @@ pub struct UserRoleUpdateRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub expiration_time: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///New reason for the grant, e.g. the contract it now rests on. Replaces the stored reason and is recorded in the audit event; left out or blank, the stored reason is kept. expiration_time is set as sent, so send it along to keep it.
+    ///Constraint: maxLength=500
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
     ///Constraint: minLength=1
     pub role: String,
     pub user: uuid::Uuid,
@@ -23649,6 +23680,7 @@ impl UserRoleUpdateRequest {
             role,
             user,
             expiration_time: None,
+            reason: None,
         }
     }
     /// Start a dependency-free builder with every required wire field.
@@ -23694,6 +23726,12 @@ impl UserRoleUpdateRequestBuilder {
     #[must_use]
     pub fn expiration_time_absent(mut self) -> Self {
         self.value.expiration_time = None;
+        self
+    }
+    #[doc = concat!("Set the optional `", "reason", "` request field.")]
+    #[must_use]
+    pub fn reason(mut self, reason: String) -> Self {
+        self.value.reason = Some(reason);
         self
     }
     /// Finish building the request model.
