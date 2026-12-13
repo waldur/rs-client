@@ -48635,6 +48635,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -48734,6 +48736,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -49033,6 +49048,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -49137,6 +49154,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -49267,6 +49297,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         start_date: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
@@ -49376,6 +49408,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = start_date {
                 query_params.push(("start_date".to_string(), v.as_ref().to_string()));
@@ -49905,6 +49950,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -50014,6 +50061,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -50235,6 +50295,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -50343,6 +50405,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -51903,6 +51978,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -52004,6 +52081,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -52115,6 +52205,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -52216,6 +52308,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -52343,6 +52448,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -52444,6 +52551,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -52555,6 +52675,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -52656,6 +52778,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -52783,6 +52918,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -52884,6 +53021,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
@@ -52995,6 +53145,8 @@ impl HttpClient {
         project_uuid: Option<impl AsRef<str>>,
         query: Option<impl AsRef<str>>,
         registration_method: Option<impl AsRef<str>>,
+        role: Option<Vec<String>>,
+        role_scope_uuid: Option<impl AsRef<str>>,
         user_keyword: Option<impl AsRef<str>>,
         username: Option<impl AsRef<str>>,
         username_list: Option<impl AsRef<str>>,
@@ -53096,6 +53248,19 @@ impl HttpClient {
             if let Some(v) = registration_method {
                 query_params
                     .push(("registration_method".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = role {
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "role"), String::new()));
+                } else {
+                    for item in v {
+                        query_params.push(("role".to_string(), item.to_string()));
+                    }
+                }
+            }
+            if let Some(v) = role_scope_uuid {
+                query_params
+                    .push(("role_scope_uuid".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = user_keyword {
                 query_params.push(("user_keyword".to_string(), v.as_ref().to_string()));
