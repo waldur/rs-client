@@ -14489,6 +14489,9 @@ pub struct Question {
     ///Show user guidance always, regardless of answer. If False, guidance is conditional on answer matching guidance_answer_value with guidance_operator
     #[serde(skip_serializing_if = "Option::is_none")]
     pub always_show_guidance: Option<bool>,
+    ///Profile field of the user filling in the form that is suggested as the answer while the question has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub autofill_source: Option<QuestionAutofillSource>,
     ///Limits on the sum of a number column of a REPEATING_GROUP.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub column_totals: Option<Vec<ColumnTotal>>,
@@ -14498,6 +14501,10 @@ pub struct Question {
     ///Constraint: maxLength=4096
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Column header of the question's answers in exports, in place of its text. Unique within the checklist.
+    ///Constraint: maxLength=100, pattern=`^[-a-zA-Z0-9_]+$`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub export_alias: Option<String>,
     ///Answer value that triggers display of user guidance.
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -14508,6 +14515,9 @@ pub struct Question {
     ///Operator to use when comparing answer with guidance_answer_value
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guidance_operator: Option<QuestionGuidanceOperator>,
+    ///Keep the question's answers from the applicant team, such as a confidential note to the call team in an evaluation form. On a section it applies to every question in it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hidden_from_applicant: Option<bool>,
     ///Allow respondents to choose 'N/A' as an answer for LIKERT type questions.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub likert_allow_na: Option<bool>,
@@ -14687,6 +14697,13 @@ pub struct QuestionGuidanceAnswerValue {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
+///Profile field of the user filling in the form that is suggested as the answer while the question has none.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum QuestionAutofillSource {
+    AutofillSourceEnum(AutofillSourceEnum),
+    BlankEnum(BlankEnum),
+}
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum DependencyLogicOperatorEnum {
@@ -14767,6 +14784,10 @@ pub struct QuestionWithAnswer {
     pub allowed_file_types: QuestionWithAnswerAllowedFileTypes,
     ///List of allowed MIME types (e.g., ['application/pdf', 'application/msword']). If empty, MIME type validation is not enforced. When both extensions and MIME types are specified, files must match both criteria for security.
     pub allowed_mime_types: QuestionWithAnswerAllowedMimeTypes,
+    ///Profile field of the user filling in the form that is suggested as the answer while the question has none.
+    pub autofill_source: AutofillSourceEnum,
+    ///The requesting user's profile value the question's autofill source names, to suggest as the answer. Null when the question has no autofill source or an answer, or the value is empty.
+    pub autofill_value: Option<String>,
     ///The questions of a repeating group, one column each. Empty for any other question.
     pub children: Vec<RepeatingGroupChild>,
     ///Limits on the sum of a number column of a REPEATING_GROUP.
@@ -14774,6 +14795,11 @@ pub struct QuestionWithAnswer {
     pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
     pub existing_answer: Option<Answer>,
+    ///Column header of the question's answers in exports, in place of its text. Unique within the checklist.
+    ///Constraint: pattern=`^[-a-zA-Z0-9_]+$`
+    pub export_alias: String,
+    ///Keep the question's answers from the applicant team, such as a confidential note to the call team in an evaluation form. On a section it applies to every question in it.
+    pub hidden_from_applicant: bool,
     ///Allow respondents to choose 'N/A' as an answer for LIKERT type questions.
     pub likert_allow_na: bool,
     ///Label for the highest point on the Likert scale (e.g. 'Strongly agree'). Optional.
@@ -15031,6 +15057,51 @@ pub struct ColumnTotal {
     pub max: f64,
     ///UUID of a NUMBER question of the repeating group.
     pub question: String,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum AutofillSourceEnum {
+    #[default]
+    #[serde(rename = "full_name")]
+    FullName,
+    #[serde(rename = "first_name")]
+    FirstName,
+    #[serde(rename = "last_name")]
+    LastName,
+    #[serde(rename = "email")]
+    Email,
+    #[serde(rename = "phone_number")]
+    PhoneNumber,
+    #[serde(rename = "organization")]
+    Organization,
+    #[serde(rename = "job_title")]
+    JobTitle,
+    #[serde(rename = "orcid")]
+    Orcid,
+}
+impl AutofillSourceEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::FullName => "full_name",
+            Self::FirstName => "first_name",
+            Self::LastName => "last_name",
+            Self::Email => "email",
+            Self::PhoneNumber => "phone_number",
+            Self::Organization => "organization",
+            Self::JobTitle => "job_title",
+            Self::Orcid => "orcid",
+        }
+    }
+}
+impl ::std::fmt::Display for AutofillSourceEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for AutofillSourceEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -15942,11 +16013,28 @@ pub struct ChecklistCompletion {
     pub checklist_name: String,
     pub completion_percentage: f64,
     pub created: chrono::DateTime<chrono::Utc>,
-    ///Whether all required questions have been answered
     pub is_completed: bool,
     pub modified: chrono::DateTime<chrono::Utc>,
     pub unanswered_required_questions: Vec<serde_json::Value>,
     pub uuid: uuid::Uuid,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AnswerFileUploadResponse {
+    ///The caller's earlier uploads to the question, not yet named by a saved answer, that this upload pushed beyond the limit: their files are deleted, and submit_answers refuses their stored_file_id. Empty when none were.
+    pub discarded: Vec<DiscardedAnswerFile>,
+    ///How many of the caller's uploads to the question that no saved answer names are kept: the number of files one answer may hold (1 for a FILE question). Null if there is no limit.
+    pub limit: Option<i64>,
+    pub mime_type: String,
+    pub name: String,
+    pub size: i64,
+    pub stored_file_id: String,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct DiscardedAnswerFile {
+    pub name: String,
+    pub stored_file_id: String,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -15957,6 +16045,7 @@ pub struct Answer {
     pub created: chrono::DateTime<chrono::Utc>,
     pub modified: chrono::DateTime<chrono::Utc>,
     pub question_description: String,
+    pub question_export_alias: String,
     pub question_required: bool,
     pub question_type: String,
     ///Internal flag - this answer requires additional review
@@ -16270,6 +16359,14 @@ impl AsRef<str> for AccountScope {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AnswerFileUploadRequest {
+    #[serde(with = "binary_bytes_serde")]
+    pub file: bytes::Bytes,
+    ///The FILE or MULTIPLE_FILES question the file answers.
+    pub question_uuid: uuid::Uuid,
 }
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -22006,6 +22103,10 @@ pub struct ProjectsHistoryAtRetrieveResponse404 {
 pub type ProjectsSubmitAnswersResponse400 = serde_json::Value;
 ///Object not found
 pub type ProjectsSubmitAnswersResponse404 = serde_json::Value;
+///Validation error or no checklist configured
+pub type ProjectsUploadAnswerFileResponse400 = serde_json::Value;
+///Object not found
+pub type ProjectsUploadAnswerFileResponse404 = serde_json::Value;
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum RemoteProjectUpdateRequestStateEnum {
