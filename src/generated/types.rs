@@ -2443,36 +2443,6 @@ pub struct RoleHygieneFinding {
     pub scope_type: Option<RoleHygieneFindingScopeType>,
     pub severity: RoleHygieneFindingSeverityEnum,
 }
-///
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum RoleHygieneFindingSeverityEnum {
-    #[default]
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "warning")]
-    Warning,
-    #[serde(rename = "info")]
-    Info,
-}
-impl RoleHygieneFindingSeverityEnum {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Error => "error",
-            Self::Warning => "warning",
-            Self::Info => "info",
-        }
-    }
-}
-impl ::std::fmt::Display for RoleHygieneFindingSeverityEnum {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for RoleHygieneFindingSeverityEnum {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
 pub enum RoleHygieneFindingScopeType {
@@ -2710,6 +2680,8 @@ pub enum RoleType {
     Round,
     #[serde(rename = "proposal")]
     Proposal,
+    #[serde(rename = "infosystem")]
+    Infosystem,
     #[serde(rename = "global")]
     Global,
 }
@@ -2726,6 +2698,7 @@ impl RoleType {
             Self::Call => "call",
             Self::Round => "round",
             Self::Proposal => "proposal",
+            Self::Infosystem => "infosystem",
             Self::Global => "global",
         }
     }
@@ -12246,6 +12219,36 @@ pub struct DashboardPendingActionRouteParams {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 ///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum RoleHygieneFindingSeverityEnum {
+    #[default]
+    #[serde(rename = "error")]
+    Error,
+    #[serde(rename = "warning")]
+    Warning,
+    #[serde(rename = "info")]
+    Info,
+}
+impl RoleHygieneFindingSeverityEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Error => "error",
+            Self::Warning => "warning",
+            Self::Info => "info",
+        }
+    }
+}
+impl ::std::fmt::Display for RoleHygieneFindingSeverityEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for RoleHygieneFindingSeverityEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///
 pub type CustomersUsersListResponse = Vec<CustomerUser>;
 ///
 pub type CustomersProvidersListResponse = Vec<ServiceProvider>;
@@ -15934,6 +15937,9 @@ impl AsRef<str> for CountryEnum {
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct OrganizationGroup {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backend_id: Option<String>,
     ///Number of customers in this organization group
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customers_count: Option<i64>,
@@ -16923,39 +16929,6 @@ impl ::std::fmt::Display for ExternalNetworkFieldEnum {
     }
 }
 impl AsRef<str> for ExternalNetworkFieldEnum {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum FeedbackReportStaffOEnum {
-    #[default]
-    #[serde(rename = "-created")]
-    Created,
-    #[serde(rename = "-state")]
-    State,
-    #[serde(rename = "created")]
-    Created_2,
-    #[serde(rename = "state")]
-    State_2,
-}
-impl FeedbackReportStaffOEnum {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Created => "-created",
-            Self::State => "-state",
-            Self::Created_2 => "created",
-            Self::State_2 => "state",
-        }
-    }
-}
-impl ::std::fmt::Display for FeedbackReportStaffOEnum {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for FeedbackReportStaffOEnum {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -21383,6 +21356,9 @@ pub type OpenstackVolumeTypesNamesRetrieveResponse = Vec<String>;
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OrganizationGroupRequest {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backend_id: Option<String>,
     ///Constraint: minLength=1, maxLength=150
     pub name: String,
     #[serde(
@@ -21395,7 +21371,11 @@ pub struct OrganizationGroupRequest {
 impl OrganizationGroupRequest {
     /// Construct this request with every required wire field.
     pub fn new(name: String) -> Self {
-        Self { name, parent: None }
+        Self {
+            name,
+            backend_id: None,
+            parent: None,
+        }
     }
     /// Start a dependency-free builder with every required wire field.
     pub fn builder(name: String) -> OrganizationGroupRequestBuilder {
@@ -21414,6 +21394,12 @@ impl OrganizationGroupRequestBuilder {
         Self {
             value: OrganizationGroupRequest::new(name),
         }
+    }
+    #[doc = concat!("Set the optional `", "backend_id", "` request field.")]
+    #[must_use]
+    pub fn backend_id(mut self, backend_id: String) -> Self {
+        self.value.backend_id = Some(backend_id);
+        self
     }
     #[doc = concat!(
         "Set the optional nullable `", "parent", "` request field to a value."
@@ -21591,6 +21577,9 @@ pub struct PatchedOpenStackVolumeRequest {
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct PatchedOrganizationGroupRequest {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backend_id: Option<String>,
     ///Constraint: minLength=1, maxLength=150
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -22107,6 +22096,39 @@ pub type ProjectsSubmitAnswersResponse404 = serde_json::Value;
 pub type ProjectsUploadAnswerFileResponse400 = serde_json::Value;
 ///Object not found
 pub type ProjectsUploadAnswerFileResponse404 = serde_json::Value;
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ProposalReviewOEnum {
+    #[default]
+    #[serde(rename = "-created")]
+    Created,
+    #[serde(rename = "-state")]
+    State,
+    #[serde(rename = "created")]
+    Created_2,
+    #[serde(rename = "state")]
+    State_2,
+}
+impl ProposalReviewOEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Created => "-created",
+            Self::State => "-state",
+            Self::Created_2 => "created",
+            Self::State_2 => "state",
+        }
+    }
+}
+impl ::std::fmt::Display for ProposalReviewOEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ProposalReviewOEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum RemoteProjectUpdateRequestStateEnum {

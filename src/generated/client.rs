@@ -37061,6 +37061,7 @@ impl HttpClient {
     /// `HEAD /api/organization-groups/`
     pub async fn organization_groups_count(
         &self,
+        backend_id: Option<impl AsRef<str>>,
         name: Option<impl AsRef<str>>,
         name_exact: Option<impl AsRef<str>>,
         o: Option<impl AsRef<str>>,
@@ -37072,6 +37073,9 @@ impl HttpClient {
         let mut req = self.http_client.head(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = backend_id {
+                query_params.push(("backend_id".to_string(), v.as_ref().to_string()));
+            }
             if let Some(v) = name {
                 query_params.push(("name".to_string(), v.as_ref().to_string()));
             }
@@ -37334,6 +37338,7 @@ impl HttpClient {
     /// `GET /api/organization-groups/`
     pub async fn organization_groups_list(
         &self,
+        backend_id: Option<impl AsRef<str>>,
         name: Option<impl AsRef<str>>,
         name_exact: Option<impl AsRef<str>>,
         o: Option<impl AsRef<str>>,
@@ -37345,6 +37350,9 @@ impl HttpClient {
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = backend_id {
+                query_params.push(("backend_id".to_string(), v.as_ref().to_string()));
+            }
             if let Some(v) = name {
                 query_params.push(("name".to_string(), v.as_ref().to_string()));
             }
@@ -47142,7 +47150,7 @@ impl HttpClient {
         created_by: Option<impl AsRef<str>>,
         customer_uuid: Option<impl AsRef<str>>,
         invitation: Option<impl AsRef<str>>,
-        o: Option<Vec<FeedbackReportStaffOEnum>>,
+        o: Option<Vec<ProposalReviewOEnum>>,
         page: Option<i64>,
         page_size: Option<i64>,
         scope: Option<impl AsRef<str>>,
@@ -47366,7 +47374,7 @@ impl HttpClient {
         created_by: Option<impl AsRef<str>>,
         customer_uuid: Option<impl AsRef<str>>,
         invitation: Option<impl AsRef<str>>,
-        o: Option<Vec<FeedbackReportStaffOEnum>>,
+        o: Option<Vec<ProposalReviewOEnum>>,
         page: Option<i64>,
         page_size: Option<i64>,
         scope: Option<impl AsRef<str>>,
