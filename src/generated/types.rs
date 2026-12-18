@@ -14521,6 +14521,9 @@ pub struct Question {
     ///Keep the question's answers from the applicant team, such as a confidential note to the call team in an evaluation form. On a section it applies to every question in it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hidden_from_applicant: Option<bool>,
+    ///Accept only whole numbers as answers to a NUMBER question.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub integer_only: Option<bool>,
     ///Allow respondents to choose 'N/A' as an answer for LIKERT type questions.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub likert_allow_na: Option<bool>,
@@ -14564,6 +14567,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_items: Option<Option<i64>>,
+    ///Most characters an answer to a TEXT_INPUT or TEXT_AREA question may have.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub max_length: Option<Option<i64>>,
     ///Most pages a PDF uploaded to a FILE or MULTIPLE_FILES question may have. Only for questions that accept PDF files alone.
     ///Constraint: minimum=0, maximum=2147483647
     #[serde(
@@ -14604,6 +14615,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub min_items: Option<Option<i64>>,
+    ///Fewest characters an answer to a TEXT_INPUT or TEXT_AREA question may have. A blank answer is no answer, so it is not held to it.
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub min_length: Option<Option<i64>>,
     ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
     ///Constraint: minimum=0, maximum=2147483647
     #[serde(
@@ -14638,6 +14657,19 @@ pub struct Question {
     pub question_type: Option<QuestionTypeEnum>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required: Option<bool>,
+    ///Operator comparing the answer to required_when_question with required_when_value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_when_operator: Option<QuestionRequiredWhenOperator>,
+    ///Question whose answer makes this one required, while it meets required_when_operator and required_when_value. Null when no answer does. The question is shown either way.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub required_when_question: Option<Option<uuid::Uuid>>,
+    ///Answer value(s) to required_when_question that make this question required. Not used by the not_empty operator.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_when_value: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub review_answer_value: Option<serde_json::Value>,
     ///Maximum number of characters allowed in RICH_TEXT type answers. If not set, no limit is enforced.
@@ -14671,6 +14703,13 @@ pub struct Question {
 #[serde(untagged)]
 pub enum QuestionRichTextToolbarLevel {
     RichTextToolbarLevelEnum(RichTextToolbarLevelEnum),
+    BlankEnum(BlankEnum),
+}
+///Operator comparing the answer to required_when_question with required_when_value.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum QuestionRequiredWhenOperator {
+    ChecklistOperators(ChecklistOperators),
     BlankEnum(BlankEnum),
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -14735,45 +14774,6 @@ impl AsRef<str> for DependencyLogicOperatorEnum {
     }
 }
 ///
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum ChecklistOperators {
-    #[default]
-    #[serde(rename = "equals")]
-    Equals,
-    #[serde(rename = "not_equals")]
-    NotEquals,
-    #[serde(rename = "contains")]
-    Contains,
-    #[serde(rename = "in")]
-    In,
-    #[serde(rename = "not_in")]
-    NotIn,
-    #[serde(rename = "not_empty")]
-    NotEmpty,
-}
-impl ChecklistOperators {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Equals => "equals",
-            Self::NotEquals => "not_equals",
-            Self::Contains => "contains",
-            Self::In => "in",
-            Self::NotIn => "not_in",
-            Self::NotEmpty => "not_empty",
-        }
-    }
-}
-impl ::std::fmt::Display for ChecklistOperators {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for ChecklistOperators {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChecklistResponse {
     pub checklist: ChecklistShort,
@@ -14803,6 +14803,8 @@ pub struct QuestionWithAnswer {
     pub export_alias: String,
     ///Keep the question's answers from the applicant team, such as a confidential note to the call team in an evaluation form. On a section it applies to every question in it.
     pub hidden_from_applicant: bool,
+    ///Accept only whole numbers as answers to a NUMBER question.
+    pub integer_only: bool,
     ///Allow respondents to choose 'N/A' as an answer for LIKERT type questions.
     pub likert_allow_na: bool,
     ///Label for the highest point on the Likert scale (e.g. 'Strongly agree'). Optional.
@@ -14817,6 +14819,8 @@ pub struct QuestionWithAnswer {
     pub max_files_count: Option<i64>,
     ///Most rows a REPEATING_GROUP answer may have.
     pub max_items: Option<i64>,
+    ///Most characters an answer to a TEXT_INPUT or TEXT_AREA question may have.
+    pub max_length: Option<i64>,
     ///Most pages a PDF uploaded to a FILE or MULTIPLE_FILES question may have. Only for questions that accept PDF files alone.
     pub max_pdf_pages: Option<i64>,
     ///Most options a MULTI_SELECT answer may choose.
@@ -14828,6 +14832,8 @@ pub struct QuestionWithAnswer {
     pub min_files_count: Option<i64>,
     ///Fewest rows a REPEATING_GROUP answer may have. A required group needs at least one row either way.
     pub min_items: Option<i64>,
+    ///Fewest characters an answer to a TEXT_INPUT or TEXT_AREA question may have. A blank answer is no answer, so it is not held to it.
+    pub min_length: Option<i64>,
     ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
     pub min_selections: Option<i64>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
@@ -14838,6 +14844,11 @@ pub struct QuestionWithAnswer {
     ///Type of question and expected answer format
     pub question_type: QuestionTypeEnum,
     pub required: bool,
+    ///Operator comparing the answer to required_when_question with required_when_value.
+    pub required_when_operator: ChecklistOperators,
+    ///Question whose answer makes this one required, while it meets required_when_operator and required_when_value. Null when no answer does. The question is shown either way.
+    pub required_when_question: Option<uuid::Uuid>,
+    pub required_when_value: serde_json::Value,
     ///Maximum number of characters allowed in RICH_TEXT type answers. If not set, no limit is enforced.
     pub rich_text_char_limit: Option<i64>,
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
@@ -14854,11 +14865,17 @@ pub struct QuestionWithAnswer {
 pub struct RepeatingGroupChild {
     pub dependencies_info: Option<QuestionDependencyInfo>,
     pub description: String,
+    ///Accept only whole numbers as answers to a NUMBER question.
+    pub integer_only: bool,
+    ///Most characters an answer to a TEXT_INPUT or TEXT_AREA question may have.
+    pub max_length: Option<i64>,
     ///Most options a MULTI_SELECT answer may choose.
     pub max_selections: Option<i64>,
     ///Maximum value allowed for NUMBER, YEAR, and RATING type questions
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub max_value: Option<String>,
+    ///Fewest characters an answer to a TEXT_INPUT or TEXT_AREA question may have. A blank answer is no answer, so it is not held to it.
+    pub min_length: Option<i64>,
     ///Fewest options a required MULTI_SELECT question needs to count as answered. Fewer may be saved while the form is a draft.
     pub min_selections: Option<i64>,
     ///Minimum value allowed for NUMBER, YEAR, and RATING type questions
@@ -14869,6 +14886,11 @@ pub struct RepeatingGroupChild {
     ///Type of question and expected answer format
     pub question_type: QuestionTypeEnum,
     pub required: bool,
+    ///Operator comparing the answer to required_when_question with required_when_value.
+    pub required_when_operator: ChecklistOperators,
+    ///Question whose answer makes this one required, while it meets required_when_operator and required_when_value. Null when no answer does. The question is shown either way. One of the same group is read in each row, a top-level one for every row.
+    pub required_when_question: Option<uuid::Uuid>,
+    pub required_when_value: serde_json::Value,
     ///Maximum number of characters allowed in RICH_TEXT type answers. If not set, no limit is enforced.
     pub rich_text_char_limit: Option<i64>,
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
@@ -15060,6 +15082,45 @@ pub struct ColumnTotal {
     pub max: f64,
     ///UUID of a NUMBER question of the repeating group.
     pub question: String,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ChecklistOperators {
+    #[default]
+    #[serde(rename = "equals")]
+    Equals,
+    #[serde(rename = "not_equals")]
+    NotEquals,
+    #[serde(rename = "contains")]
+    Contains,
+    #[serde(rename = "in")]
+    In,
+    #[serde(rename = "not_in")]
+    NotIn,
+    #[serde(rename = "not_empty")]
+    NotEmpty,
+}
+impl ChecklistOperators {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Equals => "equals",
+            Self::NotEquals => "not_equals",
+            Self::Contains => "contains",
+            Self::In => "in",
+            Self::NotIn => "not_in",
+            Self::NotEmpty => "not_empty",
+        }
+    }
+}
+impl ::std::fmt::Display for ChecklistOperators {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ChecklistOperators {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
