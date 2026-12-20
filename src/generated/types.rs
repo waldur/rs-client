@@ -13445,8 +13445,12 @@ pub struct Customer {
     ///Constraint: maxLength=100
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parish: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub payment_profiles: Option<Vec<PaymentProfile>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub payment_profiles: Option<Option<Vec<PaymentProfile>>>,
     ///Constraint: maxLength=255
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phone_number: Option<String>,
