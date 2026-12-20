@@ -14690,6 +14690,14 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub section: Option<Option<uuid::Uuid>>,
+    ///Step between the answers a NUMBER or RATING question takes: an answer less min_value (0 without one) is a whole number of steps. 0.5 takes half points.
+    ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub step_value: Option<Option<String>>,
     ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unique_columns: Option<Vec<String>>,
@@ -14855,6 +14863,9 @@ pub struct QuestionWithAnswer {
     pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
     ///SECTION type question the question is shown under.
     pub section: Option<uuid::Uuid>,
+    ///Step between the answers a NUMBER or RATING question takes: an answer less min_value (0 without one) is a whole number of steps. 0.5 takes half points.
+    ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
+    pub step_value: Option<String>,
     ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
     pub unique_columns: Vec<String>,
     pub user_guidance: Option<String>,
@@ -14895,6 +14906,9 @@ pub struct RepeatingGroupChild {
     pub rich_text_char_limit: Option<i64>,
     ///Toolbar level for the rich text editor: 'minimal', 'standard', or 'extended'.
     pub rich_text_toolbar_level: RichTextToolbarLevelEnum,
+    ///Step between the answers a NUMBER or RATING question takes: an answer less min_value (0 without one) is a whole number of steps. 0.5 takes half points.
+    ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
+    pub step_value: Option<String>,
     ///Additional guidance text visible to users when answering and reviewing
     pub user_guidance: String,
     pub uuid: uuid::Uuid,
