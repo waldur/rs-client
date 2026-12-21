@@ -1100,7 +1100,7 @@ impl HttpClient {
         contact_details: Option<impl AsRef<str>>,
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -1175,7 +1175,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
@@ -1332,7 +1332,7 @@ impl HttpClient {
         contact_details: Option<impl AsRef<str>>,
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -1407,7 +1407,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
@@ -1564,7 +1564,7 @@ impl HttpClient {
         contact_details: Option<impl AsRef<str>>,
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -1639,7 +1639,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
@@ -2207,7 +2207,7 @@ impl HttpClient {
         created_before: Option<impl AsRef<str>>,
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -2292,7 +2292,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
@@ -2466,7 +2466,7 @@ impl HttpClient {
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
         field: Option<Vec<CustomerFieldEnum>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -2550,7 +2550,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
@@ -4326,7 +4326,7 @@ impl HttpClient {
         current_user_has_project_create_permission: Option<bool>,
         current_user_has_role: Option<Vec<String>>,
         field: Option<Vec<ServiceProviderFieldEnum>>,
-        has_resources: Option<impl AsRef<str>>,
+        has_resources: Option<bool>,
         is_call_managing_organization: Option<bool>,
         is_service_provider: Option<bool>,
         name: Option<impl AsRef<str>>,
@@ -4413,7 +4413,7 @@ impl HttpClient {
                 }
             }
             if let Some(v) = has_resources {
-                query_params.push(("has_resources".to_string(), v.as_ref().to_string()));
+                query_params.push(("has_resources".to_string(), v.to_string()));
             }
             if let Some(v) = is_call_managing_organization {
                 query_params
