@@ -5415,7 +5415,7 @@ impl HttpClient {
         job_title: Option<impl AsRef<str>>,
         modified: Option<impl AsRef<str>>,
         native_name: Option<impl AsRef<str>>,
-        o: Option<CustomerUserOEnum>,
+        o: Option<Vec<CustomerUserOEnum>>,
         organization: Option<impl AsRef<str>>,
         organization_role: Option<impl AsRef<str>>,
         page: Option<i64>,
@@ -5465,7 +5465,27 @@ impl HttpClient {
                 query_params.push(("native_name".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = o {
-                query_params.push(("o".to_string(), v.to_string()));
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "o"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "o",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("o".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = organization {
                 query_params.push(("organization".to_string(), v.as_ref().to_string()));
@@ -5586,7 +5606,7 @@ impl HttpClient {
         job_title: Option<impl AsRef<str>>,
         modified: Option<impl AsRef<str>>,
         native_name: Option<impl AsRef<str>>,
-        o: Option<CustomerUserOEnum>,
+        o: Option<Vec<CustomerUserOEnum>>,
         organization: Option<impl AsRef<str>>,
         organization_role: Option<impl AsRef<str>>,
         page: Option<i64>,
@@ -5645,7 +5665,27 @@ impl HttpClient {
                 query_params.push(("native_name".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = o {
-                query_params.push(("o".to_string(), v.to_string()));
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "o"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "o",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("o".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = organization {
                 query_params.push(("organization".to_string(), v.as_ref().to_string()));
@@ -40975,7 +41015,7 @@ impl HttpClient {
         job_title: Option<impl AsRef<str>>,
         modified: Option<impl AsRef<str>>,
         native_name: Option<impl AsRef<str>>,
-        o: Option<CustomerUserOEnum>,
+        o: Option<Vec<CustomerUserOEnum>>,
         organization: Option<impl AsRef<str>>,
         page: Option<i64>,
         page_size: Option<i64>,
@@ -41023,7 +41063,27 @@ impl HttpClient {
                 query_params.push(("native_name".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = o {
-                query_params.push(("o".to_string(), v.to_string()));
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "o"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "o",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("o".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = organization {
                 query_params.push(("organization".to_string(), v.as_ref().to_string()));
@@ -41134,7 +41194,7 @@ impl HttpClient {
         job_title: Option<impl AsRef<str>>,
         modified: Option<impl AsRef<str>>,
         native_name: Option<impl AsRef<str>>,
-        o: Option<CustomerUserOEnum>,
+        o: Option<Vec<CustomerUserOEnum>>,
         organization: Option<impl AsRef<str>>,
         page: Option<i64>,
         page_size: Option<i64>,
@@ -41182,7 +41242,27 @@ impl HttpClient {
                 query_params.push(("native_name".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = o {
-                query_params.push(("o".to_string(), v.to_string()));
+                if v.is_empty() {
+                    query_params.push((format!("{}[]", "o"), String::new()));
+                } else {
+                    let mut parts = Vec::with_capacity(v.len());
+                    for item in &v {
+                        let item = item.to_string();
+                        if item.contains(',') {
+                            return Err(
+                                HttpError::serialization_error(
+                                        format!(
+                                            "query array `{}` contains a comma; use explode=true for lossless string values",
+                                            "o",
+                                        ),
+                                    )
+                                    .into(),
+                            );
+                        }
+                        parts.push(item);
+                    }
+                    query_params.push(("o".to_string(), parts.join(",")));
+                }
             }
             if let Some(v) = organization {
                 query_params.push(("organization".to_string(), v.as_ref().to_string()));

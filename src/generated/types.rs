@@ -12334,7 +12334,6 @@ pub type CustomersProjectMetadataQuestionAnswersListResponse = Vec<QuestionAnswe
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QuestionAnswer {
-    ///Get count of projects that answered this question.
     pub answered_projects_count: i64,
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub max_value: Option<String>,
@@ -12348,7 +12347,6 @@ pub struct QuestionAnswer {
     pub question_type: String,
     pub question_uuid: uuid::Uuid,
     pub required: bool,
-    ///Get total projects count.
     pub total_projects: i64,
 }
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -12381,19 +12379,13 @@ pub type CustomersProjectMetadataComplianceProjectsListResponse = Vec<ProjectAns
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectAnswer {
-    ///Get count of answers.
     pub answers_count: i64,
-    ///Get completion percentage.
     pub completion_percentage: f64,
-    ///Get completion UUID.
     pub completion_uuid: Option<String>,
-    ///Get completion status.
     pub is_completed: bool,
     pub project_name: String,
     pub project_uuid: uuid::Uuid,
-    ///Get review requirement status.
     pub requires_review: bool,
-    ///Get count of unanswered required questions shown to the user.
     pub unanswered_required_count: i64,
 }
 ///
@@ -16942,16 +16934,16 @@ impl AsRef<str> for CustomerUserFieldEnum {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum CustomerUserOEnum {
     #[default]
-    #[serde(rename = "concatenated_name")]
-    ConcatenatedName,
     #[serde(rename = "-concatenated_name")]
+    ConcatenatedName,
+    #[serde(rename = "concatenated_name")]
     ConcatenatedName_2,
 }
 impl CustomerUserOEnum {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::ConcatenatedName => "concatenated_name",
-            Self::ConcatenatedName_2 => "-concatenated_name",
+            Self::ConcatenatedName => "-concatenated_name",
+            Self::ConcatenatedName_2 => "concatenated_name",
         }
     }
 }
