@@ -763,6 +763,9 @@ pub struct UserMe {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub civil_number: Option<Option<String>>,
+    ///The user's own decision on the optional cookies, shown to the user, staff and support. Read-only: only the user records it, at users/me/cookie-consent/.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cookie_consent: Option<CookieConsent>,
     ///Constraint: maxLength=2
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country_of_residence: Option<String>,
@@ -9831,6 +9834,9 @@ pub struct User {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub civil_number: Option<Option<String>>,
+    ///The user's own decision on the optional cookies, shown to the user, staff and support. Read-only: only the user records it, at users/me/cookie-consent/.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cookie_consent: Option<CookieConsent>,
     ///Constraint: maxLength=2
     #[serde(skip_serializing_if = "Option::is_none")]
     pub country_of_residence: Option<String>,
@@ -10139,6 +10145,27 @@ pub struct Permission {
     pub user_uuid: Option<uuid::Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct CookieConsent {
+    ///Whether the person accepted analytics cookies; null until they decide.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub analytics: Option<Option<bool>>,
+    ///When the person last changed their decision.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub modified: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    ///The cookie policy version the decision was given under. The portal asks again when the published version differs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -16500,6 +16527,12 @@ pub struct ConfirmEmailRequestRequest {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ConsoleUrl {
     pub url: String,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct CookieConsentDecisionRequest {
+    ///Whether the person accepts analytics cookies.
+    pub analytics: bool,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -23118,6 +23151,8 @@ pub enum UserFieldEnum {
     CanUsePersonalAccessTokens,
     #[serde(rename = "civil_number")]
     CivilNumber,
+    #[serde(rename = "cookie_consent")]
+    CookieConsent,
     #[serde(rename = "country_of_residence")]
     CountryOfResidence,
     #[serde(rename = "date_joined")]
@@ -23245,6 +23280,7 @@ impl UserFieldEnum {
             Self::BirthDate => "birth_date",
             Self::CanUsePersonalAccessTokens => "can_use_personal_access_tokens",
             Self::CivilNumber => "civil_number",
+            Self::CookieConsent => "cookie_consent",
             Self::CountryOfResidence => "country_of_residence",
             Self::DateJoined => "date_joined",
             Self::DeactivationReason => "deactivation_reason",
@@ -23359,6 +23395,8 @@ pub enum UserMeFieldEnum {
     CanUsePersonalAccessTokens,
     #[serde(rename = "civil_number")]
     CivilNumber,
+    #[serde(rename = "cookie_consent")]
+    CookieConsent,
     #[serde(rename = "country_of_residence")]
     CountryOfResidence,
     #[serde(rename = "date_joined")]
@@ -23497,6 +23535,7 @@ impl UserMeFieldEnum {
             Self::CallPositions => "call_positions",
             Self::CanUsePersonalAccessTokens => "can_use_personal_access_tokens",
             Self::CivilNumber => "civil_number",
+            Self::CookieConsent => "cookie_consent",
             Self::CountryOfResidence => "country_of_residence",
             Self::DateJoined => "date_joined",
             Self::DeactivationReason => "deactivation_reason",
