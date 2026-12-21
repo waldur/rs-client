@@ -14729,6 +14729,9 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub step_value: Option<Option<String>>,
+    ///Questions of the same checklist whose answers this NUMBER question adds up: NUMBER, RATING, or SINGLE_SELECT questions whose options are all numbers. Its answer is worked out whenever one of them is saved, and cannot be given directly. Empty for a question answered as usual.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sum_of: Option<Vec<String>>,
     ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unique_columns: Option<Vec<String>>,
@@ -14897,6 +14900,8 @@ pub struct QuestionWithAnswer {
     ///Step between the answers a NUMBER or RATING question takes: an answer less min_value (0 without one) is a whole number of steps. 0.5 takes half points.
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub step_value: Option<String>,
+    ///Questions of the same checklist whose answers this NUMBER question adds up: NUMBER, RATING, or SINGLE_SELECT questions whose options are all numbers. Its answer is worked out whenever one of them is saved, and cannot be given directly. Empty for a question answered as usual.
+    pub sum_of: Vec<String>,
     ///UUIDs of questions of a REPEATING_GROUP whose answers must differ from row to row.
     pub unique_columns: Vec<String>,
     pub user_guidance: Option<String>,
