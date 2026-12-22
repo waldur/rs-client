@@ -41482,7 +41482,7 @@ impl HttpClient {
     }
     /// Recover a soft-deleted project
     ///
-    /// Recovers a soft-deleted (terminated) project, making it active again. Provides options to restore previous team members automatically (staff-only) or send them new invitations.
+    /// Recovers a soft-deleted (terminated) project, making it active again. A project whose end date, with its grace period, has passed needs a later end_date. Provides options to restore previous team members automatically (staff-only) or send them new invitations.
     ///
     /// `POST /api/projects/{uuid}/recover/`
     pub async fn projects_recover(
