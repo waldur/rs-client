@@ -43593,7 +43593,7 @@ impl HttpClient {
     }
     /// Role hygiene report
     ///
-    /// Staff-only. Reports roles whose name is not a machine code, whose scope or organization binding is wrong, that are silently global, or that carry permissions inert for their scope. Read-only.
+    /// Staff-only. Reports roles whose name is not a machine code, whose scope or organization binding is wrong, that are silently global, that carry permissions inert for their scope, or that can add people to a project but not grant the member role. Read-only.
     ///
     /// `GET /api/roles/hygiene_report/`
     pub async fn roles_hygiene_report_retrieve(
