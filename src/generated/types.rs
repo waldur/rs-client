@@ -15029,6 +15029,8 @@ pub enum QuestionTypeEnum {
     Instructions,
     #[serde(rename = "section")]
     Section,
+    #[serde(rename = "confirmation")]
+    Confirmation,
 }
 impl QuestionTypeEnum {
     pub fn as_str(&self) -> &'static str {
@@ -15055,6 +15057,7 @@ impl QuestionTypeEnum {
             Self::Title => "title",
             Self::Instructions => "instructions",
             Self::Section => "section",
+            Self::Confirmation => "confirmation",
         }
     }
 }
