@@ -2444,7 +2444,7 @@ pub struct RoleHygieneFinding {
     pub role_name: String,
     pub role_uuid: String,
     pub scope_type: Option<RoleHygieneFindingScopeType>,
-    pub severity: RoleHygieneFindingSeverityEnum,
+    pub severity: FindingSeverityEnum,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
@@ -12246,36 +12246,6 @@ pub struct DashboardPendingActionRouteParams {
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
 ///
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
-pub enum RoleHygieneFindingSeverityEnum {
-    #[default]
-    #[serde(rename = "error")]
-    Error,
-    #[serde(rename = "warning")]
-    Warning,
-    #[serde(rename = "info")]
-    Info,
-}
-impl RoleHygieneFindingSeverityEnum {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::Error => "error",
-            Self::Warning => "warning",
-            Self::Info => "info",
-        }
-    }
-}
-impl ::std::fmt::Display for RoleHygieneFindingSeverityEnum {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for RoleHygieneFindingSeverityEnum {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-///
 pub type CustomersUsersListResponse = Vec<CustomerUser>;
 ///
 pub type CustomersProvidersListResponse = Vec<ServiceProvider>;
@@ -15255,6 +15225,36 @@ pub struct UserRoleDetails {
     pub user_uuid: Option<uuid::Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub uuid: Option<uuid::Uuid>,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum FindingSeverityEnum {
+    #[default]
+    #[serde(rename = "error")]
+    Error,
+    #[serde(rename = "warning")]
+    Warning,
+    #[serde(rename = "info")]
+    Info,
+}
+impl FindingSeverityEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Error => "error",
+            Self::Warning => "warning",
+            Self::Info => "info",
+        }
+    }
+}
+impl ::std::fmt::Display for FindingSeverityEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for FindingSeverityEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
