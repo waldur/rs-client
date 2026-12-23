@@ -14644,6 +14644,13 @@ pub struct Question {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub parent: Option<Option<uuid::Uuid>>,
+    ///Question of an earlier step's form whose answer this question starts from while it has none. The step must be among the inputs of the step this question is asked at.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub prefill_from: Option<Option<uuid::Uuid>>,
     pub question_options: Vec<QuestionOptions>,
     ///Type of question and expected answer format
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -14844,6 +14851,8 @@ pub struct QuestionWithAnswer {
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub min_value: Option<String>,
     pub order: i64,
+    ///The answer an earlier step gave, to start this question from. Null unless the question is set to be pre-filled, has no answer yet and the requesting user fills in the form.
+    pub prefill: Option<QuestionPrefill>,
     pub question_options: Option<Vec<serde_json::Value>>,
     ///Type of question and expected answer format
     pub question_type: QuestionTypeEnum,
@@ -15061,6 +15070,21 @@ impl AsRef<str> for QuestionTypeEnum {
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct QuestionPrefill {
+    ///The answer to start from, as the question's own answer is stored.
+    pub answer_data: QuestionPrefillAnswerData,
+    ///Name of the earlier step the answer was given at.
+    pub step_name: String,
+}
+///The answer to start from, as the question's own answer is stored.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct QuestionPrefillAnswerData {
+    /// Additional properties not explicitly defined in the schema
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QuestionDependencyInfo {
     pub conditions: Vec<QuestionCondition>,
     pub logic: String,
@@ -15068,13 +15092,18 @@ pub struct QuestionDependencyInfo {
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct QuestionCondition {
+    ///Whether a condition on a question of another form, an earlier step's, is met: that form's answers are not in this response. Null for a question of this form, whose answers decide.
+    pub is_met: Option<bool>,
+    ///Empty for a condition on a question of another form.
     pub operator: String,
-    ///Description of the question this condition depends on, for display.
+    ///Description of the question this condition depends on, for display. Empty for a question of another form.
     pub question_description: String,
     ///UUID (hex) of the question this condition depends on. Match the parent by it: descriptions need not be unique.
     pub question_uuid: uuid::Uuid,
+    ///Null for a condition on a question of another form.
     pub required_value: QuestionConditionRequiredValue,
 }
+///Null for a condition on a question of another form.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct QuestionConditionRequiredValue {
     /// Additional properties not explicitly defined in the schema
