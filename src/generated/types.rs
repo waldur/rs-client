@@ -14851,7 +14851,7 @@ pub struct QuestionWithAnswer {
     ///Constraint: pattern=`^-?\d{0,16}(?:\.\d{0,4})?$`
     pub min_value: Option<String>,
     pub order: i64,
-    ///The answer an earlier step gave, to start this question from. Null unless the question is set to be pre-filled, has no answer yet and the requesting user fills in the form.
+    ///The answer an earlier step gave, to start this question from. Null unless an earlier answer is set to start the question, it has no answer yet and the requesting user fills in the form.
     pub prefill: Option<QuestionPrefill>,
     pub question_options: Option<Vec<serde_json::Value>>,
     ///Type of question and expected answer format
