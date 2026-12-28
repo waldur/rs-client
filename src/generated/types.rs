@@ -10348,6 +10348,13 @@ pub struct Project {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub start_date: Option<Option<chrono::NaiveDate>>,
+    ///Active roles on the project, one entry per user and role. Null when the current user may not list the project's team. Loaded only when requested with field=team.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub team: Option<Option<Vec<ProjectTeamMember>>>,
     ///Metadata about project termination (read-only)
     #[serde(
         skip_serializing_if = "Option::is_none",
@@ -10399,6 +10406,22 @@ pub struct ProjectTerminationMetadata {
     /// Additional properties not explicitly defined in the schema
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct ProjectTeamMember {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role_uuid: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_full_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_username: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_uuid: Option<uuid::Uuid>,
 }
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
@@ -22077,6 +22100,8 @@ pub enum ProjectFieldEnum {
     StaffNotes,
     #[serde(rename = "start_date")]
     StartDate,
+    #[serde(rename = "team")]
+    Team,
     #[serde(rename = "termination_metadata")]
     TerminationMetadata,
     #[serde(rename = "type")]
@@ -22155,6 +22180,7 @@ impl ProjectFieldEnum {
             Self::Slug => "slug",
             Self::StaffNotes => "staff_notes",
             Self::StartDate => "start_date",
+            Self::Team => "team",
             Self::TerminationMetadata => "termination_metadata",
             Self::Type_ => "type",
             Self::TypeName => "type_name",

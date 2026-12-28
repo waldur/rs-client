@@ -39161,6 +39161,7 @@ impl HttpClient {
         science_domain_uuid: Option<impl AsRef<str>>,
         science_sub_domain_uuid: Option<impl AsRef<str>>,
         slug: Option<impl AsRef<str>>,
+        staff_notes: Option<impl AsRef<str>>,
         start_date_after: Option<impl AsRef<str>>,
         start_date_before: Option<impl AsRef<str>>,
         started: Option<bool>,
@@ -39356,6 +39357,9 @@ impl HttpClient {
             }
             if let Some(v) = slug {
                 query_params.push(("slug".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = staff_notes {
+                query_params.push(("staff_notes".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = start_date_after {
                 query_params
@@ -39886,6 +39890,7 @@ impl HttpClient {
         science_domain_uuid: Option<impl AsRef<str>>,
         science_sub_domain_uuid: Option<impl AsRef<str>>,
         slug: Option<impl AsRef<str>>,
+        staff_notes: Option<impl AsRef<str>>,
         start_date_after: Option<impl AsRef<str>>,
         start_date_before: Option<impl AsRef<str>>,
         started: Option<bool>,
@@ -40085,6 +40090,9 @@ impl HttpClient {
             if let Some(v) = slug {
                 query_params.push(("slug".to_string(), v.as_ref().to_string()));
             }
+            if let Some(v) = staff_notes {
+                query_params.push(("staff_notes".to_string(), v.as_ref().to_string()));
+            }
             if let Some(v) = start_date_after {
                 query_params
                     .push(("start_date_after".to_string(), v.as_ref().to_string()));
@@ -40238,6 +40246,7 @@ impl HttpClient {
         science_domain_uuid: Option<impl AsRef<str>>,
         science_sub_domain_uuid: Option<impl AsRef<str>>,
         slug: Option<impl AsRef<str>>,
+        staff_notes: Option<impl AsRef<str>>,
         start_date_after: Option<impl AsRef<str>>,
         start_date_before: Option<impl AsRef<str>>,
         started: Option<bool>,
@@ -40442,6 +40451,9 @@ impl HttpClient {
             }
             if let Some(v) = slug {
                 query_params.push(("slug".to_string(), v.as_ref().to_string()));
+            }
+            if let Some(v) = staff_notes {
+                query_params.push(("staff_notes".to_string(), v.as_ref().to_string()));
             }
             if let Some(v) = start_date_after {
                 query_params
