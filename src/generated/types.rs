@@ -4428,36 +4428,6 @@ pub type OpenstackFloatingIpsListResponse = Vec<OpenStackFloatingIP>;
 ///
 pub type OpenstackFlavorsListResponse = Vec<OpenStackFlavor>;
 ///
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct OpenStackFlavor {
-    ///Constraint: maxLength=255
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub backend_id: Option<String>,
-    ///Number of cores in a VM
-    ///Constraint: minimum=0, maximum=32767
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cores: Option<i64>,
-    ///Root disk size in MiB
-    ///Constraint: minimum=0, maximum=2147483647
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disk: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub display_name: Option<String>,
-    ///Constraint: maxLength=150
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    ///Memory size in MiB
-    ///Constraint: minimum=0, maximum=2147483647
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ram: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub settings: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub uuid: Option<uuid::Uuid>,
-}
-///
 pub type OpenstackExternalNetworksListResponse = Vec<ExternalNetwork>;
 ///
 pub type OpenstackDiscoveryDiscoverVolumeTypesResponse = Vec<VolumeTypeResponse>;
@@ -8723,6 +8693,47 @@ pub type OpenStackFloatingIPExternalAddress = String;
 pub enum OpenStackFloatingIPAccessUrl {
     StringArray(Vec<String>),
     String(String),
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OpenStackFlavor {
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backend_id: Option<String>,
+    ///Number of cores in a VM
+    ///Constraint: minimum=0, maximum=32767
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cores: Option<i64>,
+    ///Root disk size in MiB
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disk: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    ///Constraint: maxLength=150
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///Number of PCI devices, such as GPUs, by alias.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pci_aliases: Option<OpenStackFlavorPciAliases>,
+    ///Memory size in MiB
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ram: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settings: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uuid: Option<uuid::Uuid>,
+}
+///Number of PCI devices, such as GPUs, by alias.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OpenStackFlavorPciAliases {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, i64>,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -18190,6 +18201,8 @@ pub enum OpenStackFlavorFieldEnum {
     DisplayName,
     #[serde(rename = "name")]
     Name,
+    #[serde(rename = "pci_aliases")]
+    PciAliases,
     #[serde(rename = "ram")]
     Ram,
     #[serde(rename = "settings")]
@@ -18207,6 +18220,7 @@ impl OpenStackFlavorFieldEnum {
             Self::Disk => "disk",
             Self::DisplayName => "display_name",
             Self::Name => "name",
+            Self::PciAliases => "pci_aliases",
             Self::Ram => "ram",
             Self::Settings => "settings",
             Self::Url => "url",
