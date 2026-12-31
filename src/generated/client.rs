@@ -3052,6 +3052,113 @@ impl HttpClient {
             )
         }
     }
+    /// Update membership review settings
+    ///
+    /// Switch quarterly project membership reviews, their pop-up and their emails on or off. Owners and staff may.
+    ///
+    /// `POST /api/customers/{uuid}/membership-review/`
+    pub async fn customers_membership_review(
+        &self,
+        uuid: impl AsRef<str>,
+        request: Option<CustomerMembershipReviewRequest>,
+    ) -> Result<CustomerMembershipReview, ApiOpError<serde_json::Value>> {
+        let request_url = format!(
+            "{}{}", self.base_url, format!("/api/customers/{}/membership-review/",
+            __pct_encode_path_segment(uuid.as_ref()))
+        );
+        let mut req = self.http_client.post(request_url);
+        if let Some(request) = request {
+            req = req
+                .body(
+                    serde_json::to_vec(&request).map_err(HttpError::serialization_error)?,
+                )
+                .header("content-type", "application/json");
+        } else {
+            req = req.header(reqwest::header::CONTENT_LENGTH, "0");
+        }
+        if let Some(api_key) = &self.api_key {
+            req = req.header("Authorization", api_key.as_str());
+        }
+        for (name, value) in &self.custom_headers {
+            if !name.eq_ignore_ascii_case("accept") {
+                req = req.header(name, value);
+            }
+        }
+        req = req.header(reqwest::header::ACCEPT, "application/json");
+        let response = req.send().await?;
+        let status = response.status();
+        let status_code = status.as_u16();
+        let headers = response.headers().clone();
+        let body_bytes = __read_bounded_response_body(
+                response,
+                self.max_response_body_bytes,
+            )
+            .await?;
+        let raw_body = body_bytes;
+        let body_text = String::from_utf8_lossy(&raw_body).into_owned();
+        if false || status_code == 200u16 {
+            match serde_json::from_str(&body_text) {
+                Ok(body) => Ok(body),
+                Err(e) => {
+                    Err(
+                        ApiOpError::Api(ApiError {
+                            status: status_code,
+                            headers: headers,
+                            body: body_text,
+                            raw_body,
+                            typed: None,
+                            parse_error: Some(
+                                format!("failed to deserialize 2xx response body: {}", e),
+                            ),
+                        }),
+                    )
+                }
+            }
+        } else if status.is_success() {
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed: None,
+                    parse_error: Some(
+                        format!(
+                            "unexpected successful status {}; generated return type selects `{}`",
+                            status_code, "200",
+                        ),
+                    ),
+                }),
+            )
+        } else {
+            let typed: Option<serde_json::Value>;
+            let parse_error: Option<String>;
+            match status_code {
+                _ => {
+                    match serde_json::from_str::<serde_json::Value>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(v);
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+            }
+            Err(
+                ApiOpError::Api(ApiError {
+                    status: status_code,
+                    headers,
+                    body: body_text,
+                    raw_body,
+                    typed,
+                    parse_error,
+                }),
+            )
+        }
+    }
     /// Partially update a customer
     ///
     /// Partially update the details of an existing customer. Requires customer owner or staff permissions.
@@ -37878,6 +37985,7 @@ impl HttpClient {
     /// `HEAD /api/project-permissions-reviews/`
     pub async fn project_permissions_reviews_count(
         &self,
+        assigned_to_me: Option<bool>,
         closed: Option<impl AsRef<str>>,
         is_pending: Option<bool>,
         o: Option<Vec<CustomerPermissionReviewOEnum>>,
@@ -37892,6 +38000,9 @@ impl HttpClient {
         let mut req = self.http_client.head(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = assigned_to_me {
+                query_params.push(("assigned_to_me".to_string(), v.to_string()));
+            }
             if let Some(v) = closed {
                 query_params.push(("closed".to_string(), v.as_ref().to_string()));
             }
@@ -38007,6 +38118,7 @@ impl HttpClient {
     /// `GET /api/project-permissions-reviews/`
     pub async fn project_permissions_reviews_list(
         &self,
+        assigned_to_me: Option<bool>,
         closed: Option<impl AsRef<str>>,
         is_pending: Option<bool>,
         o: Option<Vec<CustomerPermissionReviewOEnum>>,
@@ -38021,6 +38133,9 @@ impl HttpClient {
         let mut req = self.http_client.get(request_url);
         {
             let mut query_params: Vec<(String, String)> = Vec::new();
+            if let Some(v) = assigned_to_me {
+                query_params.push(("assigned_to_me".to_string(), v.to_string()));
+            }
             if let Some(v) = closed {
                 query_params.push(("closed".to_string(), v.as_ref().to_string()));
             }
@@ -45571,7 +45686,7 @@ impl HttpClient {
     }
     /// Cancel an invitation
     ///
-    /// Cancels a pending or planned (pending_project) invitation.
+    /// Cancels a pending or planned (pending_project) invitation. Once a proposal is submitted, its applicant cannot cancel an invitation to its team that a call manager or staff sent.
     ///
     /// `POST /api/user-invitations/{uuid}/cancel/`
     pub async fn user_invitations_cancel(

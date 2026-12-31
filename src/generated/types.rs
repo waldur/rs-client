@@ -2837,6 +2837,13 @@ pub struct ProjectRequest {
     pub is_industry: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<ProjectKindEnum>,
+    ///Review project members every quarter. Empty follows the organization.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub membership_review_enabled: Option<Option<bool>>,
     ///Constraint: minLength=1, maxLength=500
     pub name: String,
     #[serde(
@@ -2902,6 +2909,7 @@ impl ProjectRequest {
             image: None,
             is_industry: None,
             kind: None,
+            membership_review_enabled: None,
             oecd_fos_2007_code: None,
             science_sub_domain: None,
             slug: None,
@@ -3050,6 +3058,32 @@ impl ProjectRequestBuilder {
     #[must_use]
     pub fn kind(mut self, kind: ProjectKindEnum) -> Self {
         self.value.kind = Some(kind);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "membership_review_enabled",
+        "` request field to a value."
+    )]
+    #[must_use]
+    pub fn membership_review_enabled(mut self, membership_review_enabled: bool) -> Self {
+        self.value.membership_review_enabled = Some(Some(membership_review_enabled));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "membership_review_enabled",
+        "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn membership_review_enabled_null(mut self) -> Self {
+        self.value.membership_review_enabled = Some(None);
+        self
+    }
+    #[doc = concat!(
+        "Omit the optional nullable `", "membership_review_enabled", "` request field."
+    )]
+    #[must_use]
+    pub fn membership_review_enabled_absent(mut self) -> Self {
+        self.value.membership_review_enabled = None;
         self
     }
     #[doc = concat!(
@@ -3220,12 +3254,20 @@ pub type ProjectPermissionsReviewsListResponse = Vec<ProjectPermissionReview>;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ProjectPermissionReview {
     pub closed: Option<chrono::DateTime<chrono::Utc>>,
+    ///Who was on the team when the review was completed.
+    pub confirmed_members: Vec<ReviewedMember>,
     pub created: chrono::DateTime<chrono::Utc>,
+    ///Still pending a month after it opened. From then on it also reaches the people in the organization who may remove members.
+    pub is_overdue: bool,
     pub is_pending: bool,
     pub project_name: String,
     pub project_uuid: uuid::Uuid,
+    ///Who lost their role while the review was open.
+    pub removed_members: Vec<ReviewedMember>,
     pub reviewer_full_name: Option<String>,
     pub reviewer_uuid: Option<uuid::Uuid>,
+    ///Whether the organization shows the review as a pop-up.
+    pub show_popup: bool,
     pub url: String,
     pub uuid: uuid::Uuid,
 }
@@ -3610,6 +3652,13 @@ pub struct PatchedProjectRequest {
     pub is_industry: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<ProjectKindEnum>,
+    ///Review project members every quarter. Empty follows the organization.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub membership_review_enabled: Option<Option<bool>>,
     ///Constraint: minLength=1, maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -3716,30 +3765,6 @@ impl AsRef<str> for FrequencyEnum {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-pub struct PatchedOpenStackTenantRequest {
-    ///Optional availability group. Will be used for all instances provisioned in this tenant
-    ///Constraint: maxLength=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub availability_zone: Option<String>,
-    ///Volume type name to use when creating volumes.
-    ///Constraint: maxLength=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_volume_type_name: Option<String>,
-    ///Constraint: maxLength=4096
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: minLength=1, maxLength=64
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub security_groups: Option<Vec<OpenStackTenantSecurityGroupRequest>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_creation_of_default_router: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_creation_of_default_subnet: Option<bool>,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -3947,6 +3972,15 @@ pub struct PatchedCustomerRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_service_accounts: Option<Option<i64>>,
+    ///Email reviewers when a membership review is due and when it is overdue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_emails: Option<bool>,
+    ///Every quarter, the people who may remove members of a project confirm who still belongs to it. A project's own setting wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_enabled: Option<bool>,
+    ///Show a due membership review as a pop-up when a reviewer opens the project, once per session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_popup: Option<bool>,
     ///Constraint: minLength=1, maxLength=150
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -4714,130 +4748,6 @@ pub struct OpenStackVolumeActionDetails {
 pub enum OpenStackVolumeAccessUrl {
     StringArray(Vec<String>),
     String(String),
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OpenStackTenantRequest {
-    ///Optional availability group. Will be used for all instances provisioned in this tenant
-    ///Constraint: maxLength=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub availability_zone: Option<String>,
-    ///Volume type name to use when creating volumes.
-    ///Constraint: maxLength=100
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub default_volume_type_name: Option<String>,
-    ///Constraint: maxLength=4096
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: minLength=1, maxLength=64
-    pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub security_groups: Option<Vec<OpenStackTenantSecurityGroupRequest>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_creation_of_default_router: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub skip_creation_of_default_subnet: Option<bool>,
-}
-impl OpenStackTenantRequest {
-    /// Construct this request with every required wire field.
-    pub fn new(name: String) -> Self {
-        Self {
-            name,
-            availability_zone: None,
-            default_volume_type_name: None,
-            description: None,
-            security_groups: None,
-            skip_creation_of_default_router: None,
-            skip_creation_of_default_subnet: None,
-        }
-    }
-    /// Start a dependency-free builder with every required wire field.
-    pub fn builder(name: String) -> OpenStackTenantRequestBuilder {
-        OpenStackTenantRequestBuilder::new(name)
-    }
-}
-/// Dependency-free builder for [`#struct_name`].
-#[derive(Debug, Clone)]
-#[must_use]
-pub struct OpenStackTenantRequestBuilder {
-    value: OpenStackTenantRequest,
-}
-impl OpenStackTenantRequestBuilder {
-    /// Start a builder with every required wire field.
-    pub fn new(name: String) -> Self {
-        Self {
-            value: OpenStackTenantRequest::new(name),
-        }
-    }
-    #[doc = concat!("Set the optional `", "availability_zone", "` request field.")]
-    #[must_use]
-    pub fn availability_zone(mut self, availability_zone: String) -> Self {
-        self.value.availability_zone = Some(availability_zone);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional `", "default_volume_type_name", "` request field."
-    )]
-    #[must_use]
-    pub fn default_volume_type_name(mut self, default_volume_type_name: String) -> Self {
-        self.value.default_volume_type_name = Some(default_volume_type_name);
-        self
-    }
-    #[doc = concat!("Set the optional `", "description", "` request field.")]
-    #[must_use]
-    pub fn description(mut self, description: String) -> Self {
-        self.value.description = Some(description);
-        self
-    }
-    #[doc = concat!("Set the optional `", "security_groups", "` request field.")]
-    #[must_use]
-    pub fn security_groups(
-        mut self,
-        security_groups: Vec<OpenStackTenantSecurityGroupRequest>,
-    ) -> Self {
-        self.value.security_groups = Some(security_groups);
-        self
-    }
-    #[doc = concat!(
-        "Set the optional `", "skip_creation_of_default_router", "` request field."
-    )]
-    #[must_use]
-    pub fn skip_creation_of_default_router(
-        mut self,
-        skip_creation_of_default_router: bool,
-    ) -> Self {
-        self.value.skip_creation_of_default_router = Some(
-            skip_creation_of_default_router,
-        );
-        self
-    }
-    #[doc = concat!(
-        "Set the optional `", "skip_creation_of_default_subnet", "` request field."
-    )]
-    #[must_use]
-    pub fn skip_creation_of_default_subnet(
-        mut self,
-        skip_creation_of_default_subnet: bool,
-    ) -> Self {
-        self.value.skip_creation_of_default_subnet = Some(
-            skip_creation_of_default_subnet,
-        );
-        self
-    }
-    /// Finish building the request model.
-    pub fn build(self) -> OpenStackTenantRequest {
-        self.value
-    }
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct OpenStackTenantSecurityGroupRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    ///Constraint: minLength=1
-    pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rules: Option<Vec<OpenStackSecurityGroupRuleCreateRequest>>,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -10225,6 +10135,9 @@ pub struct Project {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub customer_grace_period_days: Option<Option<i64>>,
+    ///The organization's setting, followed while the project's own is empty.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_membership_review_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -10302,6 +10215,13 @@ pub struct Project {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_service_accounts: Option<Option<i64>>,
+    ///Review project members every quarter. Empty follows the organization.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub membership_review_enabled: Option<Option<bool>>,
     ///Constraint: maxLength=500
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -12648,6 +12568,15 @@ pub struct CustomerRequest {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_service_accounts: Option<Option<i64>>,
+    ///Email reviewers when a membership review is due and when it is overdue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_emails: Option<bool>,
+    ///Every quarter, the people who may remove members of a project confirm who still belongs to it. A project's own setting wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_enabled: Option<bool>,
+    ///Show a due membership review as a pop-up when a reviewer opens the project, once per session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_popup: Option<bool>,
     ///Constraint: minLength=1, maxLength=150
     pub name: String,
     ///Constraint: maxLength=160
@@ -12760,6 +12689,9 @@ impl CustomerRequest {
             latitude: None,
             longitude: None,
             max_service_accounts: None,
+            membership_review_emails: None,
+            membership_review_enabled: None,
+            membership_review_popup: None,
             native_name: None,
             notification_emails: None,
             parish: None,
@@ -13085,6 +13017,28 @@ impl CustomerRequestBuilder {
         self.value.max_service_accounts = None;
         self
     }
+    #[doc = concat!(
+        "Set the optional `", "membership_review_emails", "` request field."
+    )]
+    #[must_use]
+    pub fn membership_review_emails(mut self, membership_review_emails: bool) -> Self {
+        self.value.membership_review_emails = Some(membership_review_emails);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "membership_review_enabled", "` request field."
+    )]
+    #[must_use]
+    pub fn membership_review_enabled(mut self, membership_review_enabled: bool) -> Self {
+        self.value.membership_review_enabled = Some(membership_review_enabled);
+        self
+    }
+    #[doc = concat!("Set the optional `", "membership_review_popup", "` request field.")]
+    #[must_use]
+    pub fn membership_review_popup(mut self, membership_review_popup: bool) -> Self {
+        self.value.membership_review_popup = Some(membership_review_popup);
+        self
+    }
     #[doc = concat!("Set the optional `", "native_name", "` request field.")]
     #[must_use]
     pub fn native_name(mut self, native_name: String) -> Self {
@@ -13292,13 +13246,24 @@ pub type CustomerPermissionsReviewsListResponse = Vec<CustomerPermissionReview>;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct CustomerPermissionReview {
     pub closed: Option<chrono::DateTime<chrono::Utc>>,
+    ///Who was on the team when the review was completed.
+    pub confirmed_members: Vec<ReviewedMember>,
     pub created: chrono::DateTime<chrono::Utc>,
     pub customer_name: String,
     pub customer_uuid: uuid::Uuid,
     pub is_pending: bool,
+    ///Who lost their role while the review was open.
+    pub removed_members: Vec<ReviewedMember>,
     pub reviewer_full_name: Option<String>,
     pub reviewer_uuid: Option<uuid::Uuid>,
     pub url: String,
+    pub uuid: uuid::Uuid,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ReviewedMember {
+    pub email: String,
+    pub full_name: String,
     pub uuid: uuid::Uuid,
 }
 ///
@@ -13452,6 +13417,15 @@ pub struct Customer {
         deserialize_with = "tri_state_serde::deserialize"
     )]
     pub max_service_accounts: Option<Option<i64>>,
+    ///Email reviewers when a membership review is due and when it is overdue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_emails: Option<bool>,
+    ///Every quarter, the people who may remove members of a project confirm who still belongs to it. A project's own setting wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_enabled: Option<bool>,
+    ///Show a due membership review as a pop-up when a reviewer opens the project, once per session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_popup: Option<bool>,
     ///Constraint: maxLength=150
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
@@ -16758,6 +16732,12 @@ pub enum CustomerFieldEnum {
     Longitude,
     #[serde(rename = "max_service_accounts")]
     MaxServiceAccounts,
+    #[serde(rename = "membership_review_emails")]
+    MembershipReviewEmails,
+    #[serde(rename = "membership_review_enabled")]
+    MembershipReviewEnabled,
+    #[serde(rename = "membership_review_popup")]
+    MembershipReviewPopup,
     #[serde(rename = "name")]
     Name,
     #[serde(rename = "native_name")]
@@ -16870,6 +16850,9 @@ impl CustomerFieldEnum {
             Self::Latitude => "latitude",
             Self::Longitude => "longitude",
             Self::MaxServiceAccounts => "max_service_accounts",
+            Self::MembershipReviewEmails => "membership_review_emails",
+            Self::MembershipReviewEnabled => "membership_review_enabled",
+            Self::MembershipReviewPopup => "membership_review_popup",
             Self::Name => "name",
             Self::NativeName => "native_name",
             Self::NotificationEmails => "notification_emails",
@@ -16914,6 +16897,32 @@ impl AsRef<str> for CustomerFieldEnum {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct CustomerMembershipReview {
+    ///Email reviewers when a membership review is due and when it is overdue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_emails: Option<bool>,
+    ///Every quarter, the people who may remove members of a project confirm who still belongs to it. A project's own setting wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_enabled: Option<bool>,
+    ///Show a due membership review as a pop-up when a reviewer opens the project, once per session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_popup: Option<bool>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct CustomerMembershipReviewRequest {
+    ///Email reviewers when a membership review is due and when it is overdue.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_emails: Option<bool>,
+    ///Every quarter, the people who may remove members of a project confirm who still belongs to it. A project's own setting wins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_enabled: Option<bool>,
+    ///Show a due membership review as a pop-up when a reviewer opens the project, once per session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub membership_review_popup: Option<bool>,
 }
 ///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
@@ -21205,6 +21214,108 @@ impl AsRef<str> for OpenStackTenantFieldEnum {
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OpenStackTenantRequest {
+    ///Optional availability group. Will be used for all instances provisioned in this tenant
+    ///Constraint: maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub availability_zone: Option<String>,
+    ///Volume type name to use when creating volumes.
+    ///Constraint: maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_volume_type_name: Option<String>,
+    ///Constraint: maxLength=4096
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip_creation_of_default_router: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip_creation_of_default_subnet: Option<bool>,
+}
+impl OpenStackTenantRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            name,
+            availability_zone: None,
+            default_volume_type_name: None,
+            description: None,
+            skip_creation_of_default_router: None,
+            skip_creation_of_default_subnet: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(name: String) -> OpenStackTenantRequestBuilder {
+        OpenStackTenantRequestBuilder::new(name)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct OpenStackTenantRequestBuilder {
+    value: OpenStackTenantRequest,
+}
+impl OpenStackTenantRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            value: OpenStackTenantRequest::new(name),
+        }
+    }
+    #[doc = concat!("Set the optional `", "availability_zone", "` request field.")]
+    #[must_use]
+    pub fn availability_zone(mut self, availability_zone: String) -> Self {
+        self.value.availability_zone = Some(availability_zone);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "default_volume_type_name", "` request field."
+    )]
+    #[must_use]
+    pub fn default_volume_type_name(mut self, default_volume_type_name: String) -> Self {
+        self.value.default_volume_type_name = Some(default_volume_type_name);
+        self
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "skip_creation_of_default_router", "` request field."
+    )]
+    #[must_use]
+    pub fn skip_creation_of_default_router(
+        mut self,
+        skip_creation_of_default_router: bool,
+    ) -> Self {
+        self.value.skip_creation_of_default_router = Some(
+            skip_creation_of_default_router,
+        );
+        self
+    }
+    #[doc = concat!(
+        "Set the optional `", "skip_creation_of_default_subnet", "` request field."
+    )]
+    #[must_use]
+    pub fn skip_creation_of_default_subnet(
+        mut self,
+        skip_creation_of_default_subnet: bool,
+    ) -> Self {
+        self.value.skip_creation_of_default_subnet = Some(
+            skip_creation_of_default_subnet,
+        );
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> OpenStackTenantRequest {
+        self.value
+    }
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct OpenStackUsageStatsResponse {
     pub created_instances_count: i64,
     pub name: String,
@@ -21741,6 +21852,28 @@ pub struct PatchedOpenStackSecurityGroupUpdateRequest {
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct PatchedOpenStackTenantRequest {
+    ///Optional availability group. Will be used for all instances provisioned in this tenant
+    ///Constraint: maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub availability_zone: Option<String>,
+    ///Volume type name to use when creating volumes.
+    ///Constraint: maxLength=100
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_volume_type_name: Option<String>,
+    ///Constraint: maxLength=4096
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Constraint: minLength=1, maxLength=64
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip_creation_of_default_router: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skip_creation_of_default_subnet: Option<bool>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct PatchedOpenStackVolumeRequest {
     ///Indicates if this volume can be used to boot an instance
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -22046,6 +22179,8 @@ pub enum ProjectFieldEnum {
     CustomerDisplayBillingInfoInProjects,
     #[serde(rename = "customer_grace_period_days")]
     CustomerGracePeriodDays,
+    #[serde(rename = "customer_membership_review_enabled")]
+    CustomerMembershipReviewEnabled,
     #[serde(rename = "customer_name")]
     CustomerName,
     #[serde(rename = "customer_native_name")]
@@ -22084,6 +22219,8 @@ pub enum ProjectFieldEnum {
     MarketplaceResourceCount,
     #[serde(rename = "max_service_accounts")]
     MaxServiceAccounts,
+    #[serde(rename = "membership_review_enabled")]
+    MembershipReviewEnabled,
     #[serde(rename = "name")]
     Name,
     #[serde(rename = "oecd_fos_2007_code")]
@@ -22158,6 +22295,7 @@ impl ProjectFieldEnum {
                 "customer_display_billing_info_in_projects"
             }
             Self::CustomerGracePeriodDays => "customer_grace_period_days",
+            Self::CustomerMembershipReviewEnabled => "customer_membership_review_enabled",
             Self::CustomerName => "customer_name",
             Self::CustomerNativeName => "customer_native_name",
             Self::CustomerProjectBillingVisibility => {
@@ -22179,6 +22317,7 @@ impl ProjectFieldEnum {
             Self::Kind => "kind",
             Self::MarketplaceResourceCount => "marketplace_resource_count",
             Self::MaxServiceAccounts => "max_service_accounts",
+            Self::MembershipReviewEnabled => "membership_review_enabled",
             Self::Name => "name",
             Self::OecdFos2007Code => "oecd_fos_2007_code",
             Self::OecdFos2007Label => "oecd_fos_2007_label",
