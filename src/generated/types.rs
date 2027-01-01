@@ -150,6 +150,14 @@ impl AsRef<str> for InvitationState {
     }
 }
 ///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct VersionedAnswerSubmitResponse {
+    ///The version of each answer sent, now it is saved.
+    pub answers: Vec<SavedAnswerVersion>,
+    pub completion: ChecklistCompletion,
+    pub detail: String,
+}
+///
 pub type UsersUserRegistrationTrendListResponse = Vec<UserRegistrationTrend>;
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -2773,7 +2781,14 @@ impl AsRef<str> for ReauthenticationMethodEnum {
         self.as_str()
     }
 }
-pub type ProjectsSubmitAnswersRequest = Vec<AnswerSubmitRequest>;
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct SavedAnswerVersion {
+    ///When the answer was saved, to send as expected_modified with the next change of it. Null for a cleared answer.
+    pub modified: Option<chrono::DateTime<chrono::Utc>>,
+    pub question_uuid: uuid::Uuid,
+}
+pub type ProjectsSubmitAnswersRequest = Vec<VersionedAnswerSubmitRequest>;
 ///
 pub type ProjectsOtherUsersListResponse = Vec<BasicUser>;
 ///
@@ -10568,6 +10583,19 @@ pub struct AwardedProposal {
     pub round_uuid: Option<uuid::Uuid>,
 }
 ///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct VersionedAnswerSubmitRequest {
+    pub answer_data: Option<serde_json::Value>,
+    ///The modified time of the answer the sender started from, or null for a question that had none. If the answer was changed, cleared or first given since, nothing is saved and the request is refused with 409. Left out, the answer is replaced whatever it is.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub expected_modified: Option<Option<chrono::DateTime<chrono::Utc>>>,
+    pub question_uuid: uuid::Uuid,
+}
+///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum GenderEnum {
     #[default]
@@ -11079,12 +11107,6 @@ pub struct AttributeSourceDetail {
     pub is_stale: bool,
     pub source: String,
     pub timestamp: String,
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AnswerSubmitRequest {
-    pub answer_data: Option<serde_json::Value>,
-    pub question_uuid: uuid::Uuid,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -16151,12 +16173,6 @@ impl AsRef<str> for AvailableExternalNetworkSourceEnum {
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct AnswerSubmitResponse {
-    pub completion: ChecklistCompletion,
-    pub detail: String,
-}
-///
-#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ChecklistCompletion {
     pub checklist_description: String,
     pub checklist_name: String,
@@ -16184,6 +16200,19 @@ pub struct AnswerFileUploadResponse {
 pub struct DiscardedAnswerFile {
     pub name: String,
     pub stored_file_id: String,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AnswerConflictResponse {
+    pub conflicts: Vec<AnswerConflict>,
+    pub detail: String,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AnswerConflict {
+    ///The answer as it is now, as the checklist shows it, with who saved it. Null when it was cleared.
+    pub existing_answer: Option<Answer>,
+    pub question_uuid: uuid::Uuid,
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]

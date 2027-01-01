@@ -394,6 +394,7 @@ pub enum ProjectsHistoryAtRetrieveApiError {
 pub enum ProjectsSubmitAnswersApiError {
     Status400(ProjectsSubmitAnswersResponse400),
     Status404(ProjectsSubmitAnswersResponse404),
+    Status409(AnswerConflictResponse),
 }
 ///Typed error responses for `projects_upload_answer_file`. One variant per declared non-2xx response.
 #[derive(Debug, Clone)]
@@ -42039,14 +42040,17 @@ impl HttpClient {
             )
         }
     }
-    /// Submit checklist answers.
+    /// Submit checklist answers. An answer sent with expected_modified is saved only if nobody changed it since: otherwise nothing is saved, and the 409 names each such answer as it is now.
     ///
     /// `POST /api/projects/{uuid}/submit_answers/`
     pub async fn projects_submit_answers(
         &self,
         uuid: impl AsRef<str>,
         request: ProjectsSubmitAnswersRequest,
-    ) -> Result<AnswerSubmitResponse, ApiOpError<ProjectsSubmitAnswersApiError>> {
+    ) -> Result<
+        VersionedAnswerSubmitResponse,
+        ApiOpError<ProjectsSubmitAnswersApiError>,
+    > {
         let request_url = format!(
             "{}{}", self.base_url, format!("/api/projects/{}/submit_answers/",
             __pct_encode_path_segment(uuid.as_ref()))
@@ -42133,6 +42137,18 @@ impl HttpClient {
                     >(&body_text) {
                         Ok(v) => {
                             typed = Some(ProjectsSubmitAnswersApiError::Status404(v));
+                            parse_error = None;
+                        }
+                        Err(e) => {
+                            typed = None;
+                            parse_error = Some(e.to_string());
+                        }
+                    }
+                }
+                409u16 => {
+                    match serde_json::from_str::<AnswerConflictResponse>(&body_text) {
+                        Ok(v) => {
+                            typed = Some(ProjectsSubmitAnswersApiError::Status409(v));
                             parse_error = None;
                         }
                         Err(e) => {
