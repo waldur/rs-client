@@ -8465,6 +8465,14 @@ pub struct OpenStackFloatingIP {
     pub customer_uuid: Option<uuid::Uuid>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    ///Designate zone, with its trailing dot, in which Neutron publishes dns_name. Set when the floating IP is created.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_domain: Option<String>,
+    ///Host label Neutron publishes the address under, in the zone named dns_domain. Set when the floating IP is created.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_message: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -8659,6 +8667,254 @@ pub struct OpenStackFlavorPciAliases {
     /// `additionalProperties` value schema.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, i64>,
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OpenStackDnsZone {
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub access_url: Option<Option<OpenStackDnsZoneAccessUrl>>,
+    ///DNS zone ID in Designate
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub backend_id: Option<Option<String>>,
+    ///Designate status: ACTIVE, PENDING or ERROR
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backend_status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created: Option<chrono::DateTime<chrono::Utc>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_abbreviation: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_native_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub customer_uuid: Option<uuid::Uuid>,
+    ///Constraint: maxLength=4096
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Contact address, published in the SOA record
+    ///Constraint: maxLength=254
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error_traceback: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub is_limit_based: Option<Option<bool>>,
+    ///Whether the tenant owns the zone. A zone shared with the tenant by another project takes recordsets but cannot be changed or deleted.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_owned: Option<bool>,
+    ///Whether Designate reports the zone shared with other projects
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_shared: Option<bool>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub is_usage_based: Option<Option<bool>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_category_name: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_category_uuid: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_offering_name: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_offering_plugin_options: Option<
+        Option<OpenStackDnsZoneMarketplaceOfferingPluginOptions>,
+    >,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_offering_type: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_offering_uuid: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_plan_uuid: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_resource_state: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub marketplace_resource_uuid: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub modified: Option<chrono::DateTime<chrono::Utc>>,
+    ///Fully qualified domain name of the zone, such as apps.example.org. The trailing dot is added when missing.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    ///OpenStack project that owns the zone in Designate. Another tenant's project for a zone shared with this tenant.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner_project_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_uuid: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recordset_count: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resource_type: Option<String>,
+    ///SOA serial, raised by Designate on every change
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub serial: Option<Option<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_settings: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_settings_error_message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_settings_state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub service_settings_uuid: Option<uuid::Uuid>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares: Option<Vec<OpenStackDnsZoneShare>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<CoreStates>,
+    ///OpenStack tenant this DNS zone belongs to
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tenant: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tenant_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tenant_uuid: Option<uuid::Uuid>,
+    ///Default time to live of the zone's records, in seconds
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub ttl: Option<Option<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uuid: Option<uuid::Uuid>,
+    ///PRIMARY zones are served by Designate itself
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zone_type: Option<ZoneTypeEnum>,
+}
+///
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub enum ZoneTypeEnum {
+    #[default]
+    #[serde(rename = "PRIMARY")]
+    Primary,
+    #[serde(rename = "SECONDARY")]
+    Secondary,
+}
+impl ZoneTypeEnum {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Primary => "PRIMARY",
+            Self::Secondary => "SECONDARY",
+        }
+    }
+}
+impl ::std::fmt::Display for ZoneTypeEnum {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for ZoneTypeEnum {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+///
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OpenStackDnsZoneShare {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created: Option<chrono::DateTime<chrono::Utc>>,
+    ///OpenStack project the zone is shared with
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_project_id: Option<String>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub target_tenant: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub target_tenant_name: Option<Option<String>>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub target_tenant_uuid: Option<Option<uuid::Uuid>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uuid: Option<uuid::Uuid>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+pub struct OpenStackDnsZoneMarketplaceOfferingPluginOptions {
+    /// Additional properties matching the spec's
+    /// `additionalProperties` value schema.
+    #[serde(flatten)]
+    pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
+}
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum OpenStackDnsZoneAccessUrl {
+    StringArray(Vec<String>),
+    String(String),
 }
 ///
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -18226,6 +18482,93 @@ pub struct OpenStackConsoleLogRequest {
     pub length: Option<i64>,
 }
 ///
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct OpenStackDnsZoneRequest {
+    ///Constraint: maxLength=4096
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    ///Contact address, published in the SOA record
+    ///Constraint: maxLength=254
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    ///Fully qualified domain name of the zone, such as apps.example.org. The trailing dot is added when missing.
+    ///Constraint: minLength=1, maxLength=255
+    pub name: String,
+    ///Default time to live of the zone's records, in seconds
+    ///Constraint: minimum=0, maximum=2147483647
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "tri_state_serde::deserialize"
+    )]
+    pub ttl: Option<Option<i64>>,
+}
+impl OpenStackDnsZoneRequest {
+    /// Construct this request with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            name,
+            description: None,
+            email: None,
+            ttl: None,
+        }
+    }
+    /// Start a dependency-free builder with every required wire field.
+    pub fn builder(name: String) -> OpenStackDnsZoneRequestBuilder {
+        OpenStackDnsZoneRequestBuilder::new(name)
+    }
+}
+/// Dependency-free builder for [`#struct_name`].
+#[derive(Debug, Clone)]
+#[must_use]
+pub struct OpenStackDnsZoneRequestBuilder {
+    value: OpenStackDnsZoneRequest,
+}
+impl OpenStackDnsZoneRequestBuilder {
+    /// Start a builder with every required wire field.
+    pub fn new(name: String) -> Self {
+        Self {
+            value: OpenStackDnsZoneRequest::new(name),
+        }
+    }
+    #[doc = concat!("Set the optional `", "description", "` request field.")]
+    #[must_use]
+    pub fn description(mut self, description: String) -> Self {
+        self.value.description = Some(description);
+        self
+    }
+    #[doc = concat!("Set the optional `", "email", "` request field.")]
+    #[must_use]
+    pub fn email(mut self, email: String) -> Self {
+        self.value.email = Some(email);
+        self
+    }
+    #[doc = concat!("Set the optional nullable `", "ttl", "` request field to a value.")]
+    #[must_use]
+    pub fn ttl(mut self, ttl: i64) -> Self {
+        self.value.ttl = Some(Some(ttl));
+        self
+    }
+    #[doc = concat!(
+        "Set the optional nullable `", "ttl", "` request field to JSON null."
+    )]
+    #[must_use]
+    pub fn ttl_null(mut self) -> Self {
+        self.value.ttl = Some(None);
+        self
+    }
+    #[doc = concat!("Omit the optional nullable `", "ttl", "` request field.")]
+    #[must_use]
+    pub fn ttl_absent(mut self) -> Self {
+        self.value.ttl = None;
+        self
+    }
+    /// Finish building the request model.
+    pub fn build(self) -> OpenStackDnsZoneRequest {
+        self.value
+    }
+}
+///
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub enum OpenStackFlavorFieldEnum {
     #[default]
@@ -18405,6 +18748,10 @@ pub enum OpenStackFloatingIPFieldEnum {
     CustomerUuid,
     #[serde(rename = "description")]
     Description,
+    #[serde(rename = "dns_domain")]
+    DnsDomain,
+    #[serde(rename = "dns_name")]
+    DnsName,
     #[serde(rename = "error_message")]
     ErrorMessage,
     #[serde(rename = "error_traceback")]
@@ -18496,6 +18843,8 @@ impl OpenStackFloatingIPFieldEnum {
             Self::CustomerNativeName => "customer_native_name",
             Self::CustomerUuid => "customer_uuid",
             Self::Description => "description",
+            Self::DnsDomain => "dns_domain",
+            Self::DnsName => "dns_name",
             Self::ErrorMessage => "error_message",
             Self::ErrorTraceback => "error_traceback",
             Self::ExternalAddress => "external_address",
@@ -18552,6 +18901,14 @@ impl AsRef<str> for OpenStackFloatingIPFieldEnum {
 ///
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 pub struct OpenStackFloatingIPRequest {
+    ///Designate zone, with its trailing dot, in which Neutron publishes dns_name. Set when the floating IP is created.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_domain: Option<String>,
+    ///Host label Neutron publishes the address under, in the zone named dns_domain. Set when the floating IP is created.
+    ///Constraint: maxLength=255
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dns_name: Option<String>,
     ///Optional router to use for external network detection
     #[serde(
         skip_serializing_if = "Option::is_none",
